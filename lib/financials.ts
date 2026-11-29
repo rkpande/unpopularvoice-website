@@ -17,6 +17,10 @@ export interface Financials {
   revenueCr: number | null // revenue from operations, ₹ Cr
   patCr: number | null // profit after tax, ₹ Cr, negative = loss
   prevPatCr?: number | null // same basis, prior fiscal year
+  prevRevenueCr?: number | null // same basis, prior fiscal year
+  // Every year held for this entity and basis, oldest first:
+  // [period, revenue, profit after tax, net worth], ₹ Cr.
+  history?: [string, number | null, number | null, number | null][]
   netWorthCr?: number | null // closing equity attributable to owners, same basis
   entityCin?: string // legal entity the figures belong to
   source?: string // database source of the row (XBRL_XML, FILESURE, ...)
@@ -123,4 +127,90 @@ export function indexSummary(all: ArticleMeta[]) {
     lossPct: total ? 100 - profitablePct : 0,
     thinBuffer: companies.filter(hasThinBuffer).sort((a, b) => (bufferMonths(a) ?? 0) - (bufferMonths(b) ?? 0)),
   }
+}
+
+/** Revenue growth against the prior year, same entity and basis. */
+export function revenueGrowthPct(a: ArticleMeta): number | null {
+  const f = getFinancials(a)
+  if (!f || f.revenueCr == null || !f.prevRevenueCr || f.prevRevenueCr <= 0) return null
+  return ((f.revenueCr - f.prevRevenueCr) / f.prevRevenueCr) * 100
+}
+
+const median = (xs: number[]) => {
+  const s = [...xs].sort((x, y) => x - y)
+  const m = Math.floor(s.length / 2)
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
+}
+
+export interface PeerStat {
+  value: number
+  rank: number // 1 = highest
+  of: number
+  median: number
+}
+
+export interface PeerBenchmark {
+  group: string // "fintech companies" or "companies we cover"
+  groupHref: string | null
+  margin: PeerStat | null
+  growth: PeerStat | null
+  peers: ArticleMeta[] // nearest peers by revenue, for links
+}
+
+const MIN_SECTOR_PEERS = 5
+
+/**
+ * Where a company sits among its peers: net margin and revenue growth, ranked
+ * within its sector when the sector has enough companies, otherwise across
+ * every company we cover. Different years and bases sit side by side here,
+ * which the page says.
+ */
+export function peerBenchmark(
+  a: ArticleMeta,
+  all: ArticleMeta[],
+  sectorOf: (x: ArticleMeta) => string,
+  sectorHref: (s: string) => string,
+): PeerBenchmark | null {
+  if (!getFinancials(a)) return null
+  const indexed = getIndexedCompanies(onePerCompany(all))
+  const sector = sectorOf(a)
+  const sameSector = indexed.filter((x) => sectorOf(x) === sector)
+  const useSector = sameSector.length >= MIN_SECTOR_PEERS
+  const pool = useSector ? sameSector : indexed
+  const stat = (fn: (x: ArticleMeta) => number | null): PeerStat | null => {
+    const v = fn(a)
+    if (v == null) return null
+    const vals = pool.map(fn).filter((x): x is number => x != null)
+    if (vals.length < MIN_SECTOR_PEERS) return null
+    return { value: v, rank: vals.filter((x) => x > v).length + 1, of: vals.length, median: median(vals) }
+  }
+  const rev = getFinancials(a)!.revenueCr ?? 0
+  const peers = pool
+    .filter((x) => x.slug !== a.slug && x.company !== a.company)
+    .sort((x, y) => Math.abs((getFinancials(x)!.revenueCr ?? 0) - rev) - Math.abs((getFinancials(y)!.revenueCr ?? 0) - rev))
+    .slice(0, 3)
+  return {
+    group: useSector ? `${sector} companies` : 'companies we cover',
+    groupHref: useSector ? sectorHref(sector) : null,
+    margin: stat(netMarginPct),
+    growth: stat(revenueGrowthPct),
+    peers,
+  }
+}
+
+/** ₹ Cr with Indian digit grouping and two decimals, as the articles write it. */
+export function formatCr(v: number | null | undefined): string {
+  if (v == null) return 'n/a'
+  const s = Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  return `${v < 0 ? '-' : ''}₹${s} Cr`
+}
+
+export function formatPct(v: number | null | undefined, signed = false): string {
+  if (v == null) return 'n/a'
+  return `${signed && v > 0 ? '+' : ''}${v.toFixed(1)}%`
+}
+
+export const ordinal = (n: number) => {
+  const s = ['th', 'st', 'nd', 'rd'], v = n % 100
+  return n + (s[(v - 20) % 10] || s[v] || s[0])
 }

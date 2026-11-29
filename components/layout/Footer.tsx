@@ -57,6 +57,9 @@ export default function Footer() {
  <Link href="/profitability-index" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
   Profitability Index
  </Link>
+ <Link href="/screener" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
+  Screener
+ </Link>
  <Link href="/employer-check" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
   Employer Check
  </Link>

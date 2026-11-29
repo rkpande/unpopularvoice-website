@@ -17,6 +17,8 @@ import CorrectionsNote from '@/components/CorrectionsNote'
 import StickySubscribe from '@/components/StickySubscribe'
 import { getAllComparisons } from '@/lib/comparisons'
 import { employerFaq } from '@/lib/employer'
+import InvestorPanel from '@/components/InvestorPanel'
+import { peerBenchmark } from '@/lib/financials'
 import ArticleSubscribe from '@/components/ArticleSubscribe'
 import ArticleContents from '@/components/ArticleContents'
 import ReadingProgress from '@/components/ReadingProgress'
@@ -149,6 +151,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
   // structured data always matches what a reader can see.
   const empFaq = employerFaq(article)
   const faqs = [...(article.faqItems ?? []), ...(empFaq ? [empFaq] : [])]
+  const bench = peerBenchmark(article, getAllArticles(), (x) => primarySector(x.sector), (sec) => `/sector/${sectorSlug(sec)}`)
   const matchups = getAllComparisons().filter((c) => [c.companyA, c.companyB, c.companyC].includes(article.slug))
   const isoDate = parseUpdatedAt(article.updatedAt).toISOString()
   const modifiedIso = lastModified(article.updatedAt, article.corrections).toISOString()
@@ -342,6 +345,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
           />
         </div>
         <CorrectionsNote corrections={article.corrections} />
+        <InvestorPanel article={article} bench={bench} />
         {matchups.length > 0 && (
           <div className="not-prose mt-12 space-y-3">
             {matchups.map((c) => (

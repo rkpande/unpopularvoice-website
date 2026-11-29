@@ -10,6 +10,14 @@ interface IndexCard {
 
 const CARDS: IndexCard[] = [
   {
+    href: '/screener',
+    question: 'Which startups are growing, and at what margin?',
+    product: 'Screener',
+    description:
+      'Every company we cover in one sortable list: revenue, growth, profit, margin and net worth. Filter by sector and download the data.',
+    cta: 'Open the screener',
+  },
+  {
     href: '/profitability-index',
     question: "Who's actually making money?",
     product: 'Profitability Index',
@@ -36,11 +44,11 @@ export default function IndexesPanel() {
             Indexes
           </p>
           <h2 className="font-serif text-black text-3xl sm:text-4xl font-bold leading-tight">
-            Two questions. Same audited data.
+            Three questions. Same audited data.
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {CARDS.map((c) => (
             <Link
               key={c.href}

@@ -16,6 +16,9 @@ UnpopularVoice publishes financial analysis of Indian startups built from MCA (M
 
 Indian startups across fintech, logistics, mobility, e-commerce, and consumer sectors. FY2025 filings (April 2024 - March 2025) are the primary dataset.
 
+- Screener (https://unpopularvoice.com/screener): revenue, growth, profit, margin and net worth for every company covered, from audited accounts; CSV at https://unpopularvoice.com/profitability-index.csv
+- Employer Check (https://unpopularvoice.com/employer-check): is a startup safe to join, from its audited accounts
+
 ## Comparisons
 
 - [Dhan and Zerodha Run the Same Business.](https://unpopularvoice.com/compare/dhan-vs-zerodha)

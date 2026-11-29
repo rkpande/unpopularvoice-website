@@ -39,7 +39,7 @@ export default function ArticleSubscribe({ company }: { company: string }) {
   }
 
   return (
-    <section aria-labelledby={`${id}-h`} className="not-prose mt-12 border-t-2 border-black pt-6">
+    <section id="article-subscribe" aria-labelledby={`${id}-h`} className="not-prose mt-12 border-t-2 border-black pt-6">
       <h2 id={`${id}-h`} className="font-serif text-black text-xl font-bold leading-snug">
         Get the next teardown by email
       </h2>
@@ -64,14 +64,14 @@ export default function ArticleSubscribe({ company }: { company: string }) {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
             disabled={status === 'loading'}
-            className="flex-1 min-h-[44px] px-3 font-sans text-sm border border-gray-300 rounded-md focus:outline-none focus:border-black disabled:opacity-60"
+            className="flex-1 min-h-[48px] px-4 font-sans text-base border border-gray-300 rounded focus:outline-none focus:border-black disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="min-h-[44px] px-5 rounded-md bg-black text-white font-sans text-sm font-semibold hover:bg-gray-800 transition-colors disabled:opacity-60"
+            className="min-h-[48px] px-6 rounded bg-brand-red text-white font-sans text-base font-semibold hover:bg-red-800 transition-colors whitespace-nowrap disabled:opacity-60"
           >
-            {status === 'loading' ? 'Subscribing…' : 'Subscribe'}
+            {status === 'loading' ? 'Subscribing…' : 'Get the next teardown'}
           </button>
         </form>
       )}

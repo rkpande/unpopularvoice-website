@@ -14,6 +14,8 @@ import { getAuthor, getPrimaryAuthor } from '@/lib/authors'
 import { lastModified, bylineCorrection } from '@/lib/corrections'
 import { signTone, toneText } from '@/lib/tone'
 import CorrectionsNote from '@/components/CorrectionsNote'
+import StickySubscribe from '@/components/StickySubscribe'
+import { getAllComparisons } from '@/lib/comparisons'
 import ArticleSubscribe from '@/components/ArticleSubscribe'
 import ArticleContents from '@/components/ArticleContents'
 import ReadingProgress from '@/components/ReadingProgress'
@@ -96,8 +98,13 @@ export async function generateMetadata({
   const canonicalUrl = `${SITE_URL}/${article.slug}`
   const desc = bestMetaDescription(article)
 
+  // Search results show about 60 characters, so the title tag is the short
+  // search title (company, year, what the page answers); shares keep the
+  // editorial headline in openGraph and twitter below.
+  const searchTitle = article.seoTitle && article.seoTitle.length <= 65 ? { absolute: article.seoTitle } : article.title
+
   return {
-    title: article.title,
+    title: searchTitle,
     description: desc,
     alternates: { canonical: canonicalUrl },
     openGraph: {
@@ -137,6 +144,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
   const canonical = `${SITE_URL}/${article.slug}`
   const ogImage = `${SITE_URL}/og?title=${encodeURIComponent(article.title)}&company=${encodeURIComponent(article.company)}&sector=${encodeURIComponent(article.sector)}`
   const sectorName = primarySector(article.sector)
+  const matchups = getAllComparisons().filter((c) => [c.companyA, c.companyB, c.companyC].includes(article.slug))
   const isoDate = parseUpdatedAt(article.updatedAt).toISOString()
   const modifiedIso = lastModified(article.updatedAt, article.corrections).toISOString()
   const latestCorrection = bylineCorrection(article.updatedAt, article.corrections)
@@ -317,6 +325,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
       <ArticleTOC />
       <ReadingProgress targetId="article-body" />
       <ArticleContentsButton items={toc} targetId="article-body" />
+      <StickySubscribe bodyId="article-body" targetId="article-subscribe" />
 
       {/* MDX content, CenterpieceTable black header continues right off the author bar */}
       <div className="article-col pb-16 pt-0">
@@ -328,33 +337,46 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
           />
         </div>
         <CorrectionsNote corrections={article.corrections} />
+        {matchups.length > 0 && (
+          <div className="not-prose mt-12 space-y-3">
+            {matchups.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/compare/${c.slug}`}
+                className="group block rounded-lg bg-black p-5 sm:p-6 hover:bg-gray-900 transition-colors"
+              >
+                <p className="font-sans text-[11px] tracking-[0.2em] uppercase font-bold text-brand-red mb-2">The matchup</p>
+                <p className="font-serif text-white text-xl sm:text-2xl font-bold leading-snug text-balance group-hover:underline underline-offset-4 decoration-white/40">
+                  {c.title}
+                </p>
+                <p className="mt-2 font-sans text-sm text-white/70 leading-relaxed">{c.thesis}</p>
+                <p className="mt-3 font-sans text-sm font-semibold text-white">
+                  Read the comparison <span aria-hidden="true">→</span>
+                </p>
+              </Link>
+            ))}
+          </div>
+        )}
         <ArticleSubscribe company={article.company} />
-        <div className="not-prose flex flex-wrap items-center gap-x-6 gap-y-2 pt-6 mt-12 border-t border-gray-200">
-          <span className="font-sans text-sm font-semibold text-black">Share this teardown</span>
-          <a
-            href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(`${SITE_URL}/${article.slug}`)}&text=${encodeURIComponent(article.title)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center min-h-[44px] font-sans text-sm font-semibold text-gray-600 underline-offset-4 hover:text-black hover:underline transition-colors"
-          >
-            X / Twitter
-          </a>
-          <a
-            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${SITE_URL}/${article.slug}`)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center min-h-[44px] font-sans text-sm font-semibold text-gray-600 underline-offset-4 hover:text-black hover:underline transition-colors"
-          >
-            LinkedIn
-          </a>
-          <a
-            href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${article.title} ${SITE_URL}/${article.slug}`)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center min-h-[44px] font-sans text-sm font-semibold text-gray-600 underline-offset-4 hover:text-black hover:underline transition-colors"
-          >
-            WhatsApp
-          </a>
+        <div className="not-prose pt-6 mt-12 border-t border-gray-200">
+          <p className="font-sans text-sm font-semibold text-black mb-3">Share this teardown</p>
+          <div className="flex flex-wrap gap-2">
+            {[
+              ['WhatsApp', `https://api.whatsapp.com/send?text=${encodeURIComponent(`${article.title} ${SITE_URL}/${article.slug}`)}`],
+              ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${SITE_URL}/${article.slug}`)}`],
+              ['X', `https://twitter.com/intent/tweet?url=${encodeURIComponent(`${SITE_URL}/${article.slug}`)}&text=${encodeURIComponent(article.title)}`],
+            ].map(([label, href]) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full border border-gray-300 font-sans text-sm font-semibold text-black hover:border-black transition-colors"
+              >
+                {label === 'X' ? 'Share on X' : `Share on ${label}`}
+              </a>
+            ))}
+          </div>
         </div>
 
       </div>

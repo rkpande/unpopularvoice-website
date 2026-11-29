@@ -63,8 +63,13 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const canonicalUrl = `${SITE_URL}/compare/${cmp.slug}`
   const desc = bestCompareDesc(cmp)
 
+  // Search results show about 60 characters, so the title tag is the short
+  // search title (company, year, what the page answers); shares keep the
+  // editorial headline in openGraph and twitter below.
+  const searchTitle = cmp.seoTitle && cmp.seoTitle.length <= 65 ? { absolute: cmp.seoTitle } : cmp.title
+
   return {
-    title: cmp.title,
+    title: searchTitle,
     description: desc,
     alternates: { canonical: canonicalUrl },
     openGraph: {

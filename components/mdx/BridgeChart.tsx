@@ -51,7 +51,10 @@ export default function BridgeChart({
       <p className="font-sans text-xs text-gray-500 mb-4">{unit}</p>
 
       {/* The data as a table for screen readers; the bars below are its picture. */}
-      <table className="sr-only">
+      {/* sr-only on a wrapper, not the table: a table ignores the 1px width and
+          stretches the page on phones. */}
+      <div className="sr-only">
+      <table>
         <caption>{title}</caption>
         <tbody>
           {rows.map((r) => (
@@ -62,6 +65,7 @@ export default function BridgeChart({
           ))}
         </tbody>
       </table>
+      </div>
 
       <div aria-hidden="true" className="space-y-1.5">
         {rows.map((r) => {

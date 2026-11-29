@@ -98,6 +98,9 @@ export interface EmployerScoreData {
   careerUpside: string
   verdict: 'caution' | 'watch' | 'solid'
   notes: string
+  // One plain sentence for a job seeker (Employer Check card and the article's
+  // 'Is X a safe company to work for?' answer). No jargon, one figure at most.
+  summary?: string
 }
 
 export interface ArticleMeta {

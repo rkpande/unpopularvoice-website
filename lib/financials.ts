@@ -2,7 +2,7 @@ import type { ArticleMeta } from './articles'
 
 // ── The single source of truth for index pages ──────────────────────────────
 //
-// Index pages (Profitability Index, Jobs Index, Employer Check counts, home
+// Index pages (Profitability Index, Employer Check counts, home
 // stats) read ONLY the `financials` frontmatter block. They never parse hero
 // numbers or prose. An article without `financials` is not counted.
 //

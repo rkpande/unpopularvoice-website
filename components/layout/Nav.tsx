@@ -39,8 +39,7 @@ const GROUPS: NavGroup[] = [
     label: 'Indexes',
     items: [
       { label: 'Profitability Index', href: '/profitability-index', hint: "Who's actually making money?" },
-      { label: 'Jobs Index', href: '/startup-jobs', hint: 'Where is it safe to work?' },
-      { label: 'Employer Check', href: '/employer-check', hint: 'Is the salary safe?' },
+      { label: 'Employer Check', href: '/employer-check', hint: 'Is this startup safe to join?' },
     ],
   },
   {

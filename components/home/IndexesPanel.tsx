@@ -18,20 +18,12 @@ const CARDS: IndexCard[] = [
     cta: 'See the rankings',
   },
   {
-    href: '/startup-jobs',
-    question: 'Where is it safe to work?',
-    product: 'Jobs Index',
-    description:
-      'Employer signals from the audited accounts: cash, runway, cash from operations, staff-cost growth. Not gossip, not surveys.',
-    cta: 'Browse the index',
-  },
-  {
     href: '/employer-check',
-    question: 'Is the salary safe?',
+    question: 'Is this startup safe to join?',
     product: 'Employer Check',
     description:
-      'Look up any covered startup and get its financial floor in 30 seconds. Audited accounts only.',
-    cta: 'Run a check',
+      'Profit, cash, debt and how long the money lasts, for every company we cover. Search one before you sign the offer.',
+    cta: 'Check a company',
   },
 ]
 
@@ -44,11 +36,11 @@ export default function IndexesPanel() {
             Indexes
           </p>
           <h2 className="font-serif text-black text-3xl sm:text-4xl font-bold leading-tight">
-            Three lenses. Same audited data.
+            Two questions. Same audited data.
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {CARDS.map((c) => (
             <Link
               key={c.href}

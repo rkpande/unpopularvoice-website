@@ -64,8 +64,8 @@ export default function EditorialStandardsPage() {
               Profitability Index
             </Link>{' '}
             and{' '}
-            <Link href="/startup-jobs" className="underline underline-offset-4 hover:text-brand-red">
-              Startup Jobs Index
+            <Link href="/employer-check" className="underline underline-offset-4 hover:text-brand-red">
+              Employer Check
             </Link>
             , are written from that database rather than typed by hand. Where we have two independent
             extractions of the same filing, we compare them, and a disagreement is resolved against

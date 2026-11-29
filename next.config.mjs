@@ -18,6 +18,8 @@ const nextConfig = {
   pageExtensions: ['ts', 'tsx', 'mdx'],
   async redirects() {
     return [
+      // The Jobs Index merged into Employer Check (29 Nov 2026).
+      { source: '/startup-jobs', destination: '/employer-check', permanent: true },
       ...SECTOR_REDIRECTS.map(([from, to]) => ({
         source: `/sector/${from}`,
         destination: `/sector/${to}`,

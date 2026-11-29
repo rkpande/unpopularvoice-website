@@ -265,7 +265,7 @@ Before publishing, confirm:
 8. **Five-fix self-pass.** Title, opening, viral line, section trim, closing punch. If any flunks, fix before deploying.
 9. **`relatedArticles` slugs exist.** Verify against `content/articles/` filenames.
 10. **Deployment verification.** After `vercel --prod`, look for `readyState: READY` AND `Aliased: https://unpopularvoice.com` in the output. The JSON tail alone doesn't confirm a successful deploy. Curl-verify the live page after.
-11. **Index data exported from the database.** A new teardown is NOT counted or ranked in the Profitability Index, Jobs Index, Employer Check or home stats until its `financials` block exists. Load the filing into the database and run the export (see "Index data: database to article" below). `npm run build` prints `warn <slug>: not in the indexes yet` until this is done; treat that warning as a publish blocker for primary teardowns.
+11. **Index data exported from the database.** A new teardown is NOT counted or ranked in the Profitability Index, Employer Check or home stats until its `financials` block exists. Load the filing into the database and run the export (see "Index data: database to article" below). `npm run build` prints `warn <slug>: not in the indexes yet` until this is done; treat that warning as a publish blocker for primary teardowns.
 
 ## Index data: database to article
 

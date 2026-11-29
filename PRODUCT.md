@@ -10,7 +10,7 @@ web
 
 Four confirmed audiences, all reading the same articles from different angles:
 
-- **Job seekers and startup employees**: checking whether a company is a safe place to work or join (Employer Check, Startup Jobs, the EmployerScore block on every article).
+- **Job seekers and startup employees**: checking whether a company is a safe place to work or join (Employer Check, the employer FAQ and EmployerScore block on every article).
 - **Investors and finance people**: angels, VCs, analysts who want audited numbers instead of press-release figures.
 - **Founders and operators**: benchmarking peers, unit economics, and category mechanics.
 - **Curious general readers**: arrive from LinkedIn or X via a contradiction headline or a shareable line.
@@ -37,7 +37,7 @@ Forensic, not bearish. "Trust the filing more than the narrative." The site dist
 ## Capabilities and Constraints
 
 - Next.js 14 App Router, MDX via next-mdx-remote (rsc), Tailwind CSS with typography plugin.
-- Surfaces: home, article pages (`/[slug]`), articles index, comparisons (`/compare`), sector pages, author pages, Employer Check, Profitability Index, Reality Check index, Startup Jobs, methodology, subscribe, generated OG images (`/og`).
+- Surfaces: home, article pages (`/[slug]`), articles index, comparisons (`/compare`), sector pages, author pages, Employer Check, Profitability Index, Reality Check index, methodology, subscribe, generated OG images (`/og`).
 - Scoring systems: realityScore (three 1 to 10 dimensions) and employerScore (five labelled dimensions plus a solid / watch / caution verdict). Methodology is public at `/methodology`.
 - MDX components take flat string props or tuple arrays only; object-literal JSX props do not parse.
 - Editorial rules live in `CLAUDE.md` and are binding for content work.

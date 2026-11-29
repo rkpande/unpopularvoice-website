@@ -1,132 +1,174 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getAllArticles } from '@/lib/articles'
-import { onePerCompany } from '@/lib/financials'
-import EmployerSearchGrid from '@/components/browse/EmployerSearchGrid'
+import { onePerCompany, bufferMonths, isProfitable, THIN_BUFFER_MONTHS } from '@/lib/financials'
+import { primarySector } from '@/lib/sectors'
+import { firstSentence } from '@/lib/articles'
+import EmployerSearchGrid, { type EmployerRow } from '@/components/browse/EmployerSearchGrid'
+import SubscribeForm from '@/components/home/SubscribeForm'
 
-export const metadata: Metadata = {
-  title: 'Startup Employer Health Check, Before You Join',
-  description:
- 'Read the public filing before signing the offer. Growth momentum, stability, profitability, funding dependence, career upside, scored from audited data only.',
-  alternates: {
-  canonical: 'https://unpopularvoice.com/employer-check',
- },
+const SITE_URL = 'https://unpopularvoice.com'
+
+export function generateMetadata(): Metadata {
+  const n = onePerCompany(getAllArticles()).filter((a) => a.employerScore).length
+  const description = `Is an Indian startup safe to join? Profit, cash, debt and how long the money lasts for ${n} startups, read from their audited accounts. Check before you sign.`
+  return {
+    title: { absolute: 'Is this startup safe to join? Employer Check | UnpopularVoice' },
+    description,
+    alternates: { canonical: `${SITE_URL}/employer-check` },
+    openGraph: { title: 'Is this startup safe to join?', description, url: `${SITE_URL}/employer-check`, type: 'website' },
+  }
 }
 
+const RATINGS: [EmployerRow['ratings'][number][0], string][] = [
+  ['growthMomentum', 'Growth'],
+  ['stability', 'Stability'],
+  ['profitability', 'Profitability'],
+  ['fundingDependence', 'Needs investor money'],
+  ['careerUpside', 'Career upside'],
+]
+
 export default function EmployerCheckPage() {
-  const all = getAllArticles()
-  const companies = onePerCompany(all).filter((a) => a.employerScore)
+  const companies = onePerCompany(getAllArticles()).filter((a) => a.employerScore)
+  const rows: EmployerRow[] = companies.map((a) => {
+    const es = a.employerScore!
+    const profitable = isProfitable(a)
+    return {
+      slug: a.slug,
+      company: a.company,
+      sector: primarySector(a.sector),
+      verdict: es.verdict,
+      summary: es.summary || firstSentence(es.notes),
+      notes: es.notes,
+      ratings: RATINGS.map(([k, label]) => [k, label, String(es[k])]),
+      bufferMonths: profitable ? null : bufferMonths(a),
+      profitable,
+    }
+  })
+  const sectors = Array.from(new Set(rows.map((r) => r.sector))).sort()
+  const thin = rows
+    .filter((r) => r.bufferMonths != null && r.bufferMonths < THIN_BUFFER_MONTHS)
+    .sort((x, y) => (x.bufferMonths ?? 0) - (y.bufferMonths ?? 0))
+  const counts = {
+    profitable: rows.filter((r) => r.profitable).length,
+    solid: rows.filter((r) => r.verdict === 'solid').length,
+  }
+
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'How do I check if a startup is financially safe to join?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Read its latest audited accounts: is it profitable, how much cash and net worth it has against its yearly loss, how much it borrows, and whether payroll is growing or being cut. Employer Check does this for each company and gives a Solid, Watch or Caution verdict.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What does "net worth covers N months of losses" mean?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Closing net worth divided by the latest yearly loss, from the audited accounts. It is a ratio at year-end, not a countdown: money raised after the year closed, parent support or a smaller loss all change it.',
+        },
+      },
+    ],
+  }
 
   return (
- <div className="min-h-[calc(100vh-72px)]">
+    <div className="min-h-[calc(100vh-72px)]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
 
- {/* Hero */}
- <div className="bg-black">
- <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-20 pb-16">
- <div className="w-12 h-1 bg-brand-red mb-8" />
- <h1 className="font-serif text-white text-5xl sm:text-6xl font-bold leading-[1.08] mb-6">
-  Before you sign<br className="hidden sm:block" /> the offer letter.
- </h1>
- <p className="font-sans text-white/60 text-lg sm:text-xl leading-relaxed max-w-2xl mb-10">
-  Startups tell one story on their careers page. Their public filing tells another.
-  We read the filing, so you know what you&apos;re actually joining.
- </p>
- <div className="flex flex-wrap gap-8 border-t border-white/10 pt-8">
- {[
- { n: String(companies.length), label: 'Companies scored' },
- { n: '5', label: 'Dimensions assessed' },
- { n: '0', label: 'Glassdoor reviews used' },
- { n: '100%', label: 'From audited public filings' },
- ].map(({ n, label }) => (
- <div key={label}>
- <p className="font-serif text-brand-red text-3xl font-bold">{n}</p>
- <p className="font-sans text-white/60 text-xs uppercase tracking-widest mt-1">{label}</p>
- </div>
- ))}
- </div>
- </div>
- </div>
+      {/* Hero: the question, then the search, on the first phone screen */}
+      <div className="bg-black">
+        <div className="max-w-5xl mx-auto px-4 sm:px-8 pt-10 sm:pt-16 pb-10">
+          <div className="w-12 h-1 bg-brand-red mb-6" />
+          <h1 className="font-serif text-white text-4xl sm:text-6xl font-bold leading-[1.05] text-balance">
+            Is this startup safe to join?
+          </h1>
+          <p className="mt-4 font-sans text-white/70 text-lg leading-relaxed max-w-2xl">
+            What the audited accounts say about {rows.length} Indian startups as employers: profit, cash, debt and how long the
+            money lasts. Read it before you sign the offer.
+          </p>
+          <p className="mt-4 font-sans text-sm text-white/60">
+            {counts.profitable} profitable · {thin.length} with less than a year of losses covered ·{' '}
+            <Link href="/methodology" className="underline underline-offset-4 hover:text-white">How we score</Link>
+          </p>
+        </div>
+      </div>
 
- {/* What each dimension means */}
- <div className="bg-gray-50 border-b border-gray-100">
- <div className="max-w-5xl mx-auto px-4 sm:px-8 py-12">
- <div className="flex flex-wrap items-baseline gap-3 mb-6">
- <h2 className="font-serif text-black text-2xl font-bold">How we assess each company</h2>
- <Link href="/methodology" className="font-sans text-brand-red text-sm hover:underline">
-  Full methodology <span aria-hidden="true">→</span>
- </Link>
- </div>
- <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
- {[
- { label: 'Growth Momentum', what: 'YoY revenue growth, operating vs non-recurring, cost trajectory' },
- { label: 'Stability', what: 'Cash vs burn, debt structure, operating cash flow' },
- { label: 'Profitability', what: 'PAT direction, cost-to-income ratio, operating leverage' },
- { label: 'Funding Dependence', what: 'How much of operations is funded by equity vs revenue' },
- { label: 'Career Upside', what: 'Revenue growth + payroll signals + ESOP structure' },
- ].map(({ label, what }) => (
- <div key={label} className="bg-white rounded-lg border border-gray-100 p-4">
- <p className="font-sans font-bold text-black text-xs mb-1.5">{label}</p>
- <p className="font-sans text-gray-500 text-xs leading-relaxed">{what}</p>
- </div>
- ))}
- </div>
- <p className="font-sans text-gray-500 text-xs mt-4">
-  Labels: <span className="text-green-700 font-semibold">Strong / Achieved / Low / High</span> · <span className="text-amber-700 font-semibold">Moderate / Improving / High Variance</span> · <span className="text-orange-700 font-semibold">Stretched / Weak / Limited</span> · <span className="text-red-600 font-semibold">Critical / Loss-Deepening / Uncertain</span>
- </p>
- </div>
- </div>
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 -mt-6 sm:-mt-7 pb-14">
+        <EmployerSearchGrid rows={rows} sectors={sectors} />
+      </div>
 
- {/* Search + Company cards */}
- <div className="max-w-5xl mx-auto px-4 sm:px-8 py-14">
- <EmployerSearchGrid companies={companies} />
- </div>
+      {/* Where the money runs out first */}
+      {thin.length > 0 && (
+        <section aria-labelledby="thin-h" className="bg-red-50 border-y border-red-100">
+          <div className="max-w-5xl mx-auto px-4 sm:px-8 py-12">
+            <h2 id="thin-h" className="font-serif text-black text-3xl font-bold leading-tight text-balance">
+              {thin.length} companies whose net worth covers less than a year of losses
+            </h2>
+            <p className="mt-3 font-sans text-base text-black/70 leading-relaxed max-w-2xl">
+              Net worth at year-end divided by the latest yearly loss. Money raised since, parent support or a smaller loss
+              change it, so ask about it in the interview rather than reading it as a deadline.
+            </p>
+            <ol className="mt-6 divide-y divide-red-100 border-y border-red-100">
+              {thin.map((r) => (
+                <li key={r.slug}>
+                  <Link href={`/${r.slug}`} className="group flex items-center justify-between gap-4 min-h-[56px] py-2">
+                    <span>
+                      <span className="block font-serif text-lg font-bold text-black group-hover:text-brand-red">{r.company}</span>
+                      <span className="block font-sans text-sm text-black/60">{r.sector}</span>
+                    </span>
+                    <span className="shrink-0 font-serif text-xl font-bold text-red-600">{r.bufferMonths} months</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
- {/* Disclaimer */}
- <div className="bg-yellow-50 border-t border-yellow-100">
- <div className="max-w-5xl mx-auto px-4 sm:px-8 py-12">
- <p className="font-sans font-bold text-yellow-800 text-xs tracking-widest uppercase mb-4">Important disclaimer</p>
- <div className="grid md:grid-cols-3 gap-6 mb-6">
- {[
- {
-  title: 'What this page is',
-  body: 'A financial health signal from publicly filed, audited public filings. Every data point is from a filing. Nothing is from press releases, management commentary, Glassdoor, or LinkedIn.',
- },
- {
-  title: 'What this page is not',
-  body: 'A complete hiring recommendation. Financial health does not measure culture, management quality, team dynamics, career growth environment, work-life balance, or any other employment experience factor.',
- },
- {
-  title: 'How to use it',
-  body: 'A strong signal means the financial floor is solid from filing data. A caution flag means financial risk is present. Use this alongside your own conversations, reference checks, and judgment, not instead of them.',
- },
- ].map(({ title, body }) => (
- <div key={title}>
- <p className="font-sans font-bold text-yellow-800 text-sm mb-1.5">{title}</p>
- <p className="font-sans text-yellow-700 text-sm leading-relaxed">{body}</p>
- </div>
- ))}
- </div>
- <p className="font-sans text-yellow-700 text-xs border-t border-yellow-200 pt-4">
-  Scores are based on the most recent available audited filing. Filings are typically 6–18 months behind real time, a company&apos;s financial position may have changed materially since the filing date.
-  UnpopularVoice is not affiliated with any company on this page and has no commercial relationship with any of them.{' '}
- <Link href="/methodology" className="underline hover:text-yellow-800">Full scoring methodology <span aria-hidden="true">→</span></Link>
- </p>
- </div>
- </div>
+      {/* How to read a company, folded */}
+      <section aria-labelledby="read-h" className="bg-gray-50 border-b border-gray-100">
+        <div className="max-w-3xl mx-auto px-4 sm:px-8 py-12">
+          <h2 id="read-h" className="font-serif text-black text-3xl font-bold leading-tight">Four things to check before you join</h2>
+          <div className="mt-6 border-t border-gray-200">
+            {[
+              ['Is it profitable?', 'Profit after tax in the latest audited year, and whether losses are narrowing or widening. Profit is not cash, so each teardown shows cash from operations too.'],
+              ['How long does the money last?', 'For loss-making companies: net worth divided by the yearly loss. Three years or more is comfortable; under a year is worth asking about. It is a ratio at year-end, not a countdown.'],
+              ['Is payroll growing or being cut?', 'The year-on-year change in employee costs. Rising usually means hiring or raises; falling can mean cuts or a pay freeze.'],
+              ['Does it depend on investors?', 'How much of the business runs on money raised rather than money earned. High dependence means the next funding round matters to your job.'],
+            ].map(([q, a]) => (
+              <details key={q} className="group border-b border-gray-200">
+                <summary className="flex items-center justify-between gap-4 min-h-[52px] cursor-pointer list-none font-sans text-base font-semibold text-black [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <span aria-hidden="true" className="text-gray-500 transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="pb-4 font-sans text-base text-gray-700 leading-relaxed">{a}</p>
+              </details>
+            ))}
+          </div>
+          <p className="mt-6 font-sans text-sm text-gray-600 leading-relaxed">
+            This page reads audited finances only: not culture, pay, management or day-to-day work. The latest accounts are
+            usually 6 to 18 months old, so a funding round or restructuring since then will not show yet. UnpopularVoice
+            has no commercial relationship with any company here.{' '}
+            <Link href="/methodology" className="font-semibold text-black underline underline-offset-4 hover:text-brand-red">
+              Full methodology
+            </Link>
+          </p>
+        </div>
+      </section>
 
- {/* CTA */}
- <div className="bg-black">
- <div className="max-w-5xl mx-auto px-4 sm:px-8 py-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
- <div>
- <p className="font-serif text-white text-xl font-bold mb-1">New companies added as filings arrive</p>
- <p className="font-sans text-white/50 text-sm">public filings are published year-round. We read them and update scores.</p>
- </div>
- <Link href="/subscribe" className="flex-shrink-0 bg-brand-red text-white font-sans font-semibold text-sm px-6 py-3 rounded hover:bg-red-800 transition-colors">
-  Get notified <span aria-hidden="true">→</span>
- </Link>
- </div>
- </div>
-
- </div>
- )
+      <section aria-labelledby="sub-h" className="bg-white">
+        <div className="max-w-3xl mx-auto px-4 sm:px-8 py-12">
+          <h2 id="sub-h" className="font-serif text-black text-3xl font-bold leading-tight">New companies as their accounts come in.</h2>
+          <p className="mt-3 mb-6 font-sans text-base text-gray-700">One teardown at a time, by email. Unsubscribe any time.</p>
+          <SubscribeForm />
+        </div>
+      </section>
+    </div>
+  )
 }

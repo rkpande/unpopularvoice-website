@@ -42,12 +42,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     },
     {
-      url: `${SITE_URL}/startup-jobs`,
-      lastModified: latest,
-      changeFrequency: 'weekly',
-      priority: 0.85,
-    },
-    {
       url: `${SITE_URL}/reality-check`,
       lastModified: latest,
       changeFrequency: 'monthly',

@@ -16,6 +16,7 @@ import { signTone, toneText } from '@/lib/tone'
 import CorrectionsNote from '@/components/CorrectionsNote'
 import StickySubscribe from '@/components/StickySubscribe'
 import { getAllComparisons } from '@/lib/comparisons'
+import { employerFaq } from '@/lib/employer'
 import ArticleSubscribe from '@/components/ArticleSubscribe'
 import ArticleContents from '@/components/ArticleContents'
 import ReadingProgress from '@/components/ReadingProgress'
@@ -144,6 +145,10 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
   const canonical = `${SITE_URL}/${article.slug}`
   const ogImage = `${SITE_URL}/og?title=${encodeURIComponent(article.title)}&company=${encodeURIComponent(article.company)}&sector=${encodeURIComponent(article.sector)}`
   const sectorName = primarySector(article.sector)
+  // FAQs are shown on the page and marked up from the same list, so the
+  // structured data always matches what a reader can see.
+  const empFaq = employerFaq(article)
+  const faqs = [...(article.faqItems ?? []), ...(empFaq ? [empFaq] : [])]
   const matchups = getAllComparisons().filter((c) => [c.companyA, c.companyB, c.companyC].includes(article.slug))
   const isoDate = parseUpdatedAt(article.updatedAt).toISOString()
   const modifiedIso = lastModified(article.updatedAt, article.corrections).toISOString()
@@ -208,14 +213,14 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {article.faqItems && article.faqItems.length > 0 && (
+      {faqs.length > 0 && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'FAQPage',
-              mainEntity: article.faqItems.map((item) => ({
+              mainEntity: faqs.map((item) => ({
                 '@type': 'Question',
                 name: item.q,
                 acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -356,6 +361,22 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
               </Link>
             ))}
           </div>
+        )}
+        {faqs.length > 0 && (
+          <section aria-labelledby="questions-h" className="not-prose mt-12">
+            <h2 id="questions-h" className="font-serif text-black text-2xl font-bold mb-2">Questions about {article.company}</h2>
+            <div className="border-t border-gray-200">
+              {faqs.map((item) => (
+                <details key={item.q} className="group border-b border-gray-200">
+                  <summary className="flex items-start justify-between gap-4 cursor-pointer list-none min-h-[48px] py-3 [&::-webkit-details-marker]:hidden">
+                    <span className="font-sans text-base font-semibold text-black leading-snug">{item.q}</span>
+                    <span aria-hidden="true" className="shrink-0 mt-0.5 font-sans text-lg text-gray-500 transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="pb-4 pr-8 font-sans text-base text-gray-700 leading-relaxed">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
         )}
         <ArticleSubscribe company={article.company} />
         <div className="not-prose pt-6 mt-12 border-t border-gray-200">

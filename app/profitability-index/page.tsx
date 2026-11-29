@@ -436,8 +436,8 @@ export default function ProfitabilityIndexPage() {
  <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14">
  <p className="font-sans text-white/60 text-xs tracking-[0.25em] uppercase mb-6">Other ways to slice the data</p>
  <div className="grid sm:grid-cols-3 gap-4">
- <CrossLink href="/startup-jobs" title="Startup Jobs Index" body="Runway, payroll trends, employment stability before you join." />
- <CrossLink href="/employer-check" title="Employer Check" body="Five-dimension employer rating across Indian startups." />
+ <CrossLink href="/employer-check" title="Employer Check" body="Is this startup safe to join? Profit, cash, debt and how long the money lasts." />
+ <CrossLink href="/compare" title="Matchups" body="Rivals in the same category, compared on their audited accounts." />
  <CrossLink href="/reality-check" title="Reality Check" body="Growth quality, sustainability, and profitability path scores." />
  </div>
  </div>

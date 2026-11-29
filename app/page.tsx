@@ -50,9 +50,8 @@ export default function HomePage() {
       { '@type': 'SiteNavigationElement', position: 2, name: 'Compare', description: 'Side-by-side audit comparisons of category rivals', url: 'https://unpopularvoice.com/compare' },
       { '@type': 'SiteNavigationElement', position: 3, name: 'Reality Check', description: 'Hype vs audit: who is actually profitable', url: 'https://unpopularvoice.com/reality-check' },
       { '@type': 'SiteNavigationElement', position: 4, name: 'Profitability Index', description: 'Ranking of Indian startups by audited profit', url: 'https://unpopularvoice.com/profitability-index' },
-      { '@type': 'SiteNavigationElement', position: 5, name: 'Employer Check', description: 'Financial health signal for prospective employees', url: 'https://unpopularvoice.com/employer-check' },
-      { '@type': 'SiteNavigationElement', position: 6, name: 'Startup Jobs', description: 'Jobs at audited-financially-healthy Indian startups', url: 'https://unpopularvoice.com/startup-jobs' },
-      { '@type': 'SiteNavigationElement', position: 7, name: 'Methodology', description: 'How we read public filings and score companies', url: 'https://unpopularvoice.com/methodology' },
+      { '@type': 'SiteNavigationElement', position: 5, name: 'Employer Check', description: 'Is this startup safe to join? Audited financial health of Indian startups as employers', url: 'https://unpopularvoice.com/employer-check' },
+      { '@type': 'SiteNavigationElement', position: 6, name: 'Methodology', description: 'How we read public filings and score companies', url: 'https://unpopularvoice.com/methodology' },
     ],
   }
 

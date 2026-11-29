@@ -6,6 +6,7 @@ import { primarySector } from '@/lib/sectors'
 import { firstSentence } from '@/lib/articles'
 import EmployerSearchGrid, { type EmployerRow } from '@/components/browse/EmployerSearchGrid'
 import SubscribeForm from '@/components/home/SubscribeForm'
+import RequestCompany from '@/components/RequestCompany'
 
 const SITE_URL = 'https://unpopularvoice.com'
 
@@ -102,6 +103,10 @@ export default function EmployerCheckPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-8 -mt-6 sm:-mt-7 pb-14">
         <EmployerSearchGrid rows={rows} sectors={sectors} />
       </div>
+
+      <section id="request" aria-label="Request a company" className="max-w-5xl mx-auto px-4 sm:px-8 pb-14 scroll-mt-24">
+        <RequestCompany />
+      </section>
 
       {/* Where the money runs out first */}
       {thin.length > 0 && (

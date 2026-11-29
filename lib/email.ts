@@ -64,7 +64,7 @@ export function validUnsubscribe(email: string, token: string): boolean {
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-function layout(inner: string, unsubscribeHref: string): string {
+function layout(inner: string, unsubscribeHref: string | null): string {
   return `<!doctype html><html><body style="margin:0;background:#ffffff;">
 <div style="max-width:560px;margin:0 auto;padding:32px 20px;font-family:Georgia,'Times New Roman',serif;color:#111111;">
 <div style="width:40px;height:4px;background:#CC2E2E;margin-bottom:20px;"></div>
@@ -72,8 +72,9 @@ function layout(inner: string, unsubscribeHref: string): string {
 ${inner}
 <hr style="border:none;border-top:1px solid #e5e5e5;margin:32px 0 16px;">
 <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#666666;margin:0;">
-Forensic reads of Indian startups from their audited accounts. Not investment advice.<br>
-<a href="${unsubscribeHref}" style="color:#666666;">Unsubscribe</a>
+Forensic reads of Indian startups from their audited accounts. Not investment advice.${
+    unsubscribeHref ? `<br>\n<a href="${unsubscribeHref}" style="color:#666666;">Unsubscribe</a>` : ''
+  }
 </p></div></body></html>`
 }
 
@@ -127,8 +128,59 @@ Unsubscribe: ${unsub}`
 
 // ---------- sending ----------
 
-export async function sendEmail(to: string, msg: { subject: string; html: string; text: string }) {
-  return resend('/emails', { method: 'POST', body: { from: FROM, to: [to], subject: msg.subject, html: msg.html, text: msg.text } })
+export async function sendEmail(
+  to: string,
+  msg: { subject: string; html: string; text: string },
+  opts: { replyTo?: string } = {},
+) {
+  return resend('/emails', {
+    method: 'POST',
+    body: { from: FROM, to: [to], subject: msg.subject, html: msg.html, text: msg.text, ...(opts.replyTo ? { reply_to: opts.replyTo } : {}) },
+  })
+}
+
+// ---------- company requests ----------
+
+export const REQUESTS_INBOX = 'editor@unpopularvoice.com'
+
+// To the editor: one request, replyable straight to the reader.
+export function requestNotice(r: { company: string; email: string; subscribed: boolean; page: string }) {
+  const subject = `Company request: ${r.company}`
+  const text = `Company: ${r.company}
+From: ${r.email}
+Joined the newsletter: ${r.subscribed ? 'yes' : 'no'}
+Requested on: ${r.page}
+
+Reply to this email to answer the reader directly.`
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#111111;">
+<p style="margin:0 0 8px;"><strong>Company:</strong> ${esc(r.company)}</p>
+<p style="margin:0 0 8px;"><strong>From:</strong> ${esc(r.email)}</p>
+<p style="margin:0 0 8px;"><strong>Joined the newsletter:</strong> ${r.subscribed ? 'yes' : 'no'}</p>
+<p style="margin:0 0 16px;"><strong>Requested on:</strong> ${esc(r.page)}</p>
+<p style="margin:0;color:#666666;">Reply to this email to answer the reader directly.</p></div>`
+  return { subject, html, text }
+}
+
+// To the reader: what happens next, promising only what we keep.
+export function requestAck(company: string) {
+  const subject = `We have your request: ${company}`
+  const html = layout(
+    `<h1 style="font-size:24px;line-height:1.25;margin:0 0 14px;">We have your request for ${esc(company)}.</h1>
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;margin:0 0 14px;">
+We read the most-requested companies first. When ${esc(company)}'s teardown is published, we will email you the link.</p>
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;margin:0 0 22px;">
+Some companies have no audited accounts we can get, so we cannot promise a date. If that is the case for ${esc(company)}, we will tell you.</p>
+<p style="margin:0;"><a href="${SITE_URL}/employer-check" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;padding:12px 20px;border-radius:6px;">See the companies we cover</a></p>`,
+    null,
+  )
+  const text = `We have your request for ${company}.
+
+We read the most-requested companies first. When ${company}'s teardown is published, we will email you the link.
+
+Some companies have no audited accounts we can get, so we cannot promise a date. If that is the case for ${company}, we will tell you.
+
+See the companies we cover: ${SITE_URL}/employer-check`
+  return { subject, html, text }
 }
 
 // Broadcast names double as the sent-log: one broadcast per teardown, named

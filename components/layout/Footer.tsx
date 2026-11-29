@@ -60,6 +60,9 @@ export default function Footer() {
  <Link href="/employer-check" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
   Employer Check
  </Link>
+ <Link href="/employer-check#request" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
+  Request a company
+ </Link>
  <Link href="/about" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
   About
  </Link>

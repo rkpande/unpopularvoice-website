@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toneClass, toneFor, type EmployerDimension } from '@/lib/employerTone'
+import RequestCompany from '@/components/RequestCompany'
 
 // One row of data per company, prepared on the server so the page ships only
 // what the cards show.
@@ -185,14 +186,20 @@ export default function EmployerSearchGrid({ rows, sectors }: { rows: EmployerRo
       <div className="mt-8">
         {filtering ? (
           filtered.length === 0 ? (
-            <div className="text-center py-12 border border-dashed border-gray-300 rounded-lg">
-              <p className="font-serif text-black text-2xl font-bold">No company matches.</p>
-              <p className="mt-2 font-sans text-base text-gray-600">
-                {query.trim() ? <>We have not read &ldquo;{query.trim()}&rdquo;&apos;s accounts yet. </> : null}
-                <button type="button" onClick={clear} className="inline-flex items-center min-h-[44px] font-semibold text-brand-red hover:underline">
+            <div className="border border-dashed border-gray-300 rounded-lg p-5 sm:p-6">
+              <p className="font-serif text-black text-2xl font-bold">
+                {query.trim() ? <>We haven&apos;t read {query.trim()}&apos;s accounts yet.</> : 'No company matches.'}
+              </p>
+              {query.trim() ? (
+                <>
+                  <p className="mt-1 mb-4 font-sans text-base text-gray-700">Want us to? We read the most-requested companies first.</p>
+                  <RequestCompany key={query.trim()} initialCompany={query.trim()} compact />
+                </>
+              ) : (
+                <button type="button" onClick={clear} className="mt-2 inline-flex items-center min-h-[44px] font-sans font-semibold text-brand-red hover:underline">
                   Clear the filters
                 </button>
-              </p>
+              )}
             </div>
           ) : (
             <>

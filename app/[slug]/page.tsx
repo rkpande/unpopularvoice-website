@@ -376,6 +376,12 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
                 </details>
               ))}
             </div>
+            <p className="mt-4 font-sans text-sm text-gray-600">
+              Want the accounts of a company we have not covered?{' '}
+              <Link href="/employer-check#request" className="inline-flex items-center min-h-[44px] font-semibold text-black underline underline-offset-4 hover:text-brand-red">
+                Request it
+              </Link>
+            </p>
           </section>
         )}
         <ArticleSubscribe company={article.company} />

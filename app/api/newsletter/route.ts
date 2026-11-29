@@ -1,7 +1,8 @@
 import { handleSchedule } from '@vercel/schedules'
 import { getAllArticles, parseUpdatedAt } from '@/lib/articles'
 import { getAllComparisons } from '@/lib/comparisons'
-import { broadcastNames, emailConfigured, sendBroadcast, teardownEmail } from '@/lib/email'
+import { alertNoticeEmail, broadcastNames, emailConfigured, sendBroadcast, sendEmail, teardownEmail } from '@/lib/email'
+import { alertsConfigured, followers, markSent, stopUrl } from '@/lib/alerts'
 import baseline from '@/content/newsletter-baseline.json'
 
 // Daily: email the list about each newly published teardown or comparison,
@@ -47,4 +48,22 @@ export const POST = handleSchedule(async (metadata) => {
   }
   const id = await sendBroadcast(sentName(next.slug), teardownEmail(next))
   console.log(`[newsletter] ${metadata.executionId}: emailed ${next.slug} (broadcast ${id})`)
+
+  // Company alerts: one personal email to each follower of this company.
+  // markSent makes a re-run unable to email the same person twice.
+  if (next.company !== 'Comparison' && alertsConfigured()) {
+    try {
+      const list = await followers(next.company)
+      let n = 0
+      for (const email of list) {
+        if (!(await markSent(next.slug, email))) continue
+        const r = await sendEmail(email, alertNoticeEmail(next, stopUrl(next.company, email)))
+        if (r.ok) n++
+        else console.error(`[newsletter] alert to follower failed: ${r.status}`)
+      }
+      console.log(`[newsletter] ${metadata.executionId}: ${n} alert(s) for ${next.company}`)
+    } catch (e) {
+      console.error(`[newsletter] ${metadata.executionId}: alerts error`, e)
+    }
+  }
 })

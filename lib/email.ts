@@ -60,6 +60,59 @@ export function validUnsubscribe(email: string, token: string): boolean {
   return want.length === got.length && timingSafeEqual(want, got)
 }
 
+// Signed links for other one-click actions (stopping a company alert).
+export function signLink(purpose: string, value: string): string {
+  return createHmac('sha256', `${KEY()}:${purpose}`).update(value).digest('hex').slice(0, 32)
+}
+export function validLink(purpose: string, value: string, token: string): boolean {
+  const want = Buffer.from(signLink(purpose, value))
+  const got = Buffer.from(String(token))
+  return want.length === got.length && timingSafeEqual(want, got)
+}
+
+// ---------- company alerts ----------
+
+export function alertConfirmEmail(company: string, stopUrl: string) {
+  const subject = `You're following ${company}`
+  const html = layout(
+    `<h1 style="font-size:24px;line-height:1.25;margin:0 0 14px;">You're following ${esc(company)}.</h1>
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;margin:0 0 22px;">
+When we publish a new teardown of ${esc(company)}, usually when its next audited accounts are out, you'll get one email with the link. Nothing else.</p>
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#666666;margin:0;"><a href="${stopUrl}" style="color:#666666;">Stop ${esc(company)} alerts</a></p>`,
+    null,
+  )
+  const text = `You're following ${company}.
+
+When we publish a new teardown of ${company}, usually when its next audited accounts are out, you'll get one email with the link. Nothing else.
+
+Stop ${company} alerts: ${stopUrl}`
+  return { subject, html, text }
+}
+
+export function alertNoticeEmail(a: { company: string; title: string; path: string; tldr: string[] }, stopUrl: string) {
+  const url = `${SITE_URL}${a.path}?utm_source=alert&utm_medium=email`
+  const subject = `New on ${a.company}: ${a.title}`
+  const bullets = a.tldr.map((t) => `<li style="margin:0 0 10px;">${esc(t)}</li>`).join('')
+  const html = layout(
+    `<p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#CC2E2E;margin:0 0 8px;">You follow ${esc(a.company)}</p>
+<h1 style="font-size:26px;line-height:1.25;margin:0 0 18px;">${esc(a.title)}</h1>
+<ul style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;padding-left:20px;margin:0 0 24px;">${bullets}</ul>
+<p style="margin:0 0 22px;"><a href="${url}" style="display:inline-block;background:#111111;color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;padding:12px 20px;border-radius:6px;">Read the teardown</a></p>
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#666666;margin:0;"><a href="${stopUrl}" style="color:#666666;">Stop ${esc(a.company)} alerts</a></p>`,
+    null,
+  )
+  const text = `You follow ${a.company}.
+
+${a.title}
+
+${a.tldr.map((t) => `- ${t}`).join('\n')}
+
+Read the teardown: ${url}
+
+Stop ${a.company} alerts: ${stopUrl}`
+  return { subject, html, text }
+}
+
 // ---------- templates ----------
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { addContact, emailConfigured, requestAck, requestNotice, REQUESTS_INBOX, sendEmail } from '@/lib/email'
 import { getAllArticles } from '@/lib/articles'
 import { onePerCompany } from '@/lib/financials'
+import { alertsConfigured, follow } from '@/lib/alerts'
 
 // A reader asks for a company we have not covered. If we have, say where it
 // is; otherwise email the request to the editor (reply goes to the reader)
@@ -43,6 +44,15 @@ export async function POST(request: NextRequest) {
   if (body.subscribe) {
     const added = await addContact(email)
     if (!added.ok) console.error('[request-company] contact failed:', added.status, JSON.stringify(added.data))
+  }
+  // The confirmation promises an email when the company is published: follow
+  // it, so the daily job sends that email automatically.
+  if (alertsConfigured()) {
+    try {
+      await follow(company, email)
+    } catch (e) {
+      console.error('[request-company] follow failed', e)
+    }
   }
   const ack = await sendEmail(email, requestAck(company))
   if (!ack.ok) console.error('[request-company] ack failed:', ack.status, JSON.stringify(ack.data))

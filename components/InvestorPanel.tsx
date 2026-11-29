@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ArticleMeta } from '@/lib/articles'
 import { getFinancials, formatCr, formatPct, ordinal, type PeerBenchmark } from '@/lib/financials'
 import { signTone, toneText } from '@/lib/tone'
+import FollowCompany from './FollowCompany'
 
 // For investors and analysts: where the company sits among its peers, and its
 // audited figures for every year we hold. Built from the database export, so
@@ -93,6 +94,7 @@ export default function InvestorPanel({ article, bench }: { article: ArticleMeta
           Screen all companies
         </Link>
       </p>
+      <FollowCompany company={article.company} />
     </section>
   )
 }

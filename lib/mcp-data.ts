@@ -23,11 +23,24 @@ const norm = (s: string) =>
 
 const legalName = (a: ArticleMeta) => (a.cin ? LEGAL[a.cin.trim().toUpperCase()] : undefined)
 
+// Content is fixed for the life of a deployment, so read it once per server
+// instance instead of re-reading every file on every call.
+let allCache: ArticleMeta[] | null = null
+let primaryCache: ArticleMeta[] | null = null
+let comparisonCache: ReturnType<typeof getAllComparisons> | null = null
+const fullCache = new Map<string, ReturnType<typeof getArticleBySlug>>()
+const comparisons = () => (comparisonCache ??= getAllComparisons())
+const fullArticle = (slug: string) => {
+  if (!fullCache.has(slug)) fullCache.set(slug, getArticleBySlug(slug))
+  return fullCache.get(slug) ?? null
+}
+
 /** Every published piece, newest first. */
-const all = () => getAllArticles()
+const all = () => (allCache ??= getAllArticles())
 
 /** The primary teardown per company (the one carrying audited figures where one exists). */
-const primaries = () => {
+const primaries = () => (primaryCache ??= buildPrimaries())
+function buildPrimaries(): ArticleMeta[] {
   const everything = all()
   // Companies with no audited-figures block: prefer the main yearly teardown
   // (slug like bigbasket-fy25) over follow-ups such as a debt register.
@@ -95,7 +108,7 @@ export function companyCard(a: ArticleMeta) {
 
 export function companyFinancials(a: ArticleMeta) {
   const f = getFinancials(a)
-  const full = getArticleBySlug(a.slug)
+  const full = fullArticle(a.slug)
   const otherPieces = all()
     .filter((x) => x.company === a.company && x.slug !== a.slug)
     .map((x) => ({ title: x.title, url: `${SITE}/${x.slug}` }))
@@ -132,7 +145,7 @@ export function companyFinancials(a: ArticleMeta) {
 
 export function comparisonFor(slugs: string[]) {
   const set = new Set(slugs)
-  const c = getAllComparisons().find((cmp) => {
+  const c = comparisons().find((cmp) => {
     const members = [cmp.companyA, cmp.companyB, cmp.companyC].filter(Boolean) as string[]
     return members.filter((m) => set.has(m)).length >= 2
   })
@@ -178,7 +191,7 @@ export function articleSummary(q: string) {
   const nq = norm(q.replace(/^https?:\/\/[^/]+\//, '').replace(/^\//, ''))
   const art = all().find((a) => norm(a.slug) === nq) ?? resolveCompany(q)
   if (!art) return null
-  const full = getArticleBySlug(art.slug)
+  const full = fullArticle(art.slug)
   return {
     title: art.title,
     url: `${SITE}/${art.slug}`,

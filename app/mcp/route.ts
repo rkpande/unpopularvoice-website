@@ -8,11 +8,15 @@ import {
   DISCLAIMER, SITE, resolveCompany, searchCompanies, companyFinancials, comparisonFor,
   rankCompanies, articleSummary, listSectors, companyCard,
 } from '@/lib/mcp-data'
-import { clientIp, countUse, overLimit, TOOL_CALLS_PER_MINUTE } from '@/lib/mcp-guard'
+import {
+  admitToolCalls, clientKey, readCapped, safeEcho, tooManyRequests,
+  DAILY_TOOL_CALLS, MAX_BATCH, MAX_BODY_BYTES, TOOL_CALLS_PER_MINUTE,
+} from '@/lib/mcp-guard'
 import { getFinancials } from '@/lib/financials'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
+export const maxDuration = 10
 
 const reply = (data: unknown, note?: string) => ({
   content: [
@@ -23,17 +27,42 @@ const reply = (data: unknown, note?: string) => ({
   ],
 })
 
-const notFound = (q: string) =>
-  reply(
+const notFound = (raw: string) => {
+  const q = safeEcho(raw)
+  return reply(
     { found: false, query: q, suggestions: searchCompanies(q, 5) },
     `UnpopularVoice has no teardown matching "${q}". Try search_companies, or ask readers to request it at ${SITE}/employer-check#request.`,
   )
+}
 
 const companyInput = z.string().trim().min(1).max(120)
 
+const TOOL_NAMES = new Set([
+  'search_companies', 'get_company_financials', 'compare_companies',
+  'rank_companies', 'list_sectors', 'get_article_summary',
+])
+// Only these JSON-RPC methods reach the SDK; resources, prompts, completion,
+// logging and long-lived subscription streams are refused up front.
+const ALLOWED_METHODS = new Set([
+  'initialize', 'notifications/initialized', 'notifications/cancelled', 'ping',
+  'tools/list', 'tools/call', 'server/discover',
+])
+
 const mcp = createMcpHandler(
   (server) => {
-    server.registerTool(
+    // Every tool runs inside a guard: a thrown error becomes a generic message,
+    // never an exception text or server path.
+    const reg = server.registerTool.bind(server)
+    const register = ((name: string, config: unknown, cb: (...args: unknown[]) => unknown) =>
+      reg(name as never, config as never, (async (...args: unknown[]) => {
+        try {
+          return await cb(...args)
+        } catch {
+          return reply({ error: 'Internal error' })
+        }
+      }) as never)) as typeof server.registerTool
+
+    register(
       'search_companies',
       {
         title: 'Search companies',
@@ -42,13 +71,12 @@ const mcp = createMcpHandler(
         inputSchema: z.object({ query: companyInput.describe('Brand, legal name, CIN or sector, e.g. "Zepto", "Oravel", "fintech"') }),
       },
       async ({ query }) => {
-        void countUse('search_companies')
         const results = searchCompanies(query)
-        return reply({ query, results }, results.length ? undefined : `No companies matched "${query}".`)
+        return reply({ query: safeEcho(query), results }, results.length ? undefined : `No companies matched "${safeEcho(query)}".`)
       },
     )
 
-    server.registerTool(
+    register(
       'get_company_financials',
       {
         title: 'Get a company’s audited financials',
@@ -57,13 +85,12 @@ const mcp = createMcpHandler(
         inputSchema: z.object({ company: companyInput.describe('Brand, legal name, CIN or article slug, e.g. "OYO" or "oyo-fy2026"') }),
       },
       async ({ company }) => {
-        void countUse('get_company_financials')
         const a = resolveCompany(company)
         return a ? reply(companyFinancials(a)) : notFound(company)
       },
     )
 
-    server.registerTool(
+    register(
       'compare_companies',
       {
         title: 'Compare companies',
@@ -72,7 +99,6 @@ const mcp = createMcpHandler(
         inputSchema: z.object({ companies: z.array(companyInput).min(2).max(4).describe('2 to 4 company names, e.g. ["Dhan", "Zerodha"]') }),
       },
       async ({ companies }) => {
-        void countUse('compare_companies')
         const found = companies.map((q) => ({ q, a: resolveCompany(q) }))
         const missing = found.filter((x) => !x.a).map((x) => x.q)
         const rows = found
@@ -83,7 +109,7 @@ const mcp = createMcpHandler(
           })
         const years = new Set(found.filter((x) => x.a).map(({ a }) => getFinancials(a!)?.period))
         const notes: string[] = []
-        if (missing.length) notes.push(`Not covered by UnpopularVoice: ${missing.join(', ')}.`)
+        if (missing.length) notes.push(`Not covered by UnpopularVoice: ${missing.map(safeEcho).join(', ')}.`)
         if (years.size > 1) notes.push('These companies are on different financial years; compare with care.')
         return reply(
           { companies: rows, comparisonArticle: comparisonFor(found.filter((x) => x.a).map(({ a }) => a!.slug)) },
@@ -92,7 +118,7 @@ const mcp = createMcpHandler(
       },
     )
 
-    server.registerTool(
+    register(
       'rank_companies',
       {
         title: 'Rank companies',
@@ -104,16 +130,15 @@ const mcp = createMcpHandler(
         }),
       },
       async ({ measure, sector }) => {
-        void countUse('rank_companies')
         const rows = rankCompanies(measure, sector)
         return reply(
-          { measure, sector: sector ?? 'all', ranking: rows, index: `${SITE}/profitability-index` },
-          rows.length ? undefined : `No companies matched sector "${sector}". Use list_sectors.`,
+          { measure, sector: sector ? safeEcho(sector) : 'all', ranking: rows, index: `${SITE}/profitability-index` },
+          rows.length ? undefined : `No companies matched sector "${safeEcho(sector ?? '')}". Use list_sectors.`,
         )
       },
     )
 
-    server.registerTool(
+    register(
       'list_sectors',
       {
         title: 'List sectors',
@@ -121,12 +146,11 @@ const mcp = createMcpHandler(
         inputSchema: z.object({}),
       },
       async () => {
-        void countUse('list_sectors')
         return reply({ sectors: listSectors() })
       },
     )
 
-    server.registerTool(
+    register(
       'get_article_summary',
       {
         title: 'Get an article summary',
@@ -135,7 +159,6 @@ const mcp = createMcpHandler(
         inputSchema: z.object({ article: z.string().trim().min(1).max(200).describe('Article URL, slug or company, e.g. "zepto-fy2026"') }),
       },
       async ({ article }) => {
-        void countUse('get_article_summary')
         const s = articleSummary(article)
         return s ? reply(s) : notFound(article)
       },
@@ -148,32 +171,74 @@ const mcp = createMcpHandler(
   },
 )
 
-// Count tool calls in a JSON-RPC body (single message or batch).
-async function toolCalls(req: Request): Promise<number> {
-  try {
-    const body = await req.clone().json()
-    const msgs = Array.isArray(body) ? body : [body]
-    return msgs.filter((m) => m && m.method === 'tools/call').length
-  } catch {
-    return 0
-  }
+const HARDEN_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Cache-Control': 'no-store',
+  'Referrer-Policy': 'no-referrer',
+}
+
+function rpcError(status: number, message: string, extra: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32000, message } }), {
+    status,
+    headers: { 'Content-Type': 'application/json', ...HARDEN_HEADERS, ...extra },
+  })
 }
 
 async function handler(req: Request): Promise<Response> {
-  if (req.method === 'POST') {
-    const wait = await overLimit(clientIp(req), await toolCalls(req))
-    if (wait) {
-      return new Response(
-        JSON.stringify({
-          jsonrpc: '2.0',
-          id: null,
-          error: { code: -32000, message: `Rate limit: ${TOOL_CALLS_PER_MINUTE} tool calls a minute. Try again in ${wait} seconds.` },
-        }),
-        { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': String(wait) } },
-      )
+  const ip = clientKey(req)
+  if (tooManyRequests(ip)) return rpcError(429, 'Too many requests. Slow down and try again in a minute.', { 'Retry-After': '60' })
+
+  if (req.method !== 'POST') {
+    // Stateless server: nothing to stream or delete. Point people at the setup page.
+    return rpcError(405, 'This is an MCP server. Connect your AI assistant to it; setup at https://unpopularvoice.com/ai', { Allow: 'POST' })
+  }
+
+  const type = (req.headers.get('content-type') || '').toLowerCase()
+  if (!type.startsWith('application/json')) return rpcError(415, 'Send JSON-RPC as application/json.')
+
+  const declared = Number(req.headers.get('content-length') || '0')
+  if (declared > MAX_BODY_BYTES) return rpcError(413, 'Request too large.')
+  const body = await readCapped(req, MAX_BODY_BYTES)
+  if (body === null) return rpcError(413, 'Request too large.')
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(body)
+  } catch {
+    return rpcError(400, 'Invalid JSON.')
+  }
+  const msgs = Array.isArray(parsed) ? parsed : [parsed]
+  if (msgs.length === 0 || msgs.length > MAX_BATCH) return rpcError(400, `Send between 1 and ${MAX_BATCH} messages per request.`)
+  const tools: string[] = []
+  for (const m of msgs) {
+    const method = m && typeof m === 'object' ? (m as { method?: unknown }).method : undefined
+    if (typeof method !== 'string' || !ALLOWED_METHODS.has(method)) return rpcError(400, 'Unsupported request.')
+    if (method === 'tools/call') {
+      const name = (m as { params?: { name?: unknown } }).params?.name
+      if (typeof name !== 'string' || !TOOL_NAMES.has(name)) return rpcError(400, 'Unknown tool.')
+      tools.push(name)
     }
   }
-  return mcp(req)
+
+  const verdict = await admitToolCalls(ip, tools)
+  if (!verdict.ok) {
+    const message =
+      verdict.reason === 'daily'
+        ? `The server has reached its daily limit of ${DAILY_TOOL_CALLS} tool calls. Please try again later, or read https://unpopularvoice.com.`
+        : `Rate limit: ${TOOL_CALLS_PER_MINUTE} tool calls a minute. Try again in ${verdict.retryAfter} seconds.`
+    return rpcError(429, message, { 'Retry-After': String(verdict.retryAfter) })
+  }
+
+  try {
+    const forwarded = new Request(req.url, { method: 'POST', headers: req.headers, body })
+    const res = await mcp(forwarded)
+    const headers = new Headers(res.headers)
+    Object.entries(HARDEN_HEADERS).forEach(([k, v]) => headers.set(k, v))
+    return new Response(res.body, { status: res.status, headers })
+  } catch {
+    // Never leak stack traces or internals.
+    return rpcError(500, 'Internal error.')
+  }
 }
 
 export { handler as GET, handler as POST, handler as DELETE }

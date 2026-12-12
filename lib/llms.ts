@@ -73,6 +73,9 @@ export function buildLlmsTxt(): string {
   for (const au of getAllAuthors()) out.push(`- [${au.name}](${SITE}/author/${au.slug}): ${au.role}`)
   out.push('')
 
+  out.push('## MCP server', '')
+  out.push(`- [Use UnpopularVoice with AI](${SITE}/ai): connect an AI assistant to ${SITE}/mcp (Model Context Protocol, read-only, free) to search companies and get audited figures`, '')
+
   out.push('## Optional', '')
   out.push(`- [Full text for language models](${SITE}/llms-full.txt): summary, key questions and audited figures of every piece`)
   out.push(`- [RSS feed](${SITE}/feed.xml)`, `- [Reality Check](${SITE}/reality-check)`, `- [Subscribe](${SITE}/subscribe): free email when a new teardown is published`)

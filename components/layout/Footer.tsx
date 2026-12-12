@@ -81,6 +81,9 @@ export default function Footer() {
  <Link href="/subscribe" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
   Subscribe
  </Link>
+ <Link href="/ai" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
+  Use with AI
+ </Link>
  <Link href="/sector/fintech" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
   Fintech
  </Link>

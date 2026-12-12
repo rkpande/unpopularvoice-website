@@ -16,6 +16,8 @@ const SECTOR_REDIRECTS = [
 const nextConfig = {
   trailingSlash: false,
   pageExtensions: ['ts', 'tsx', 'mdx'],
+  // The MCP route reads article frontmatter at request time; ship the content with it.
+  experimental: { outputFileTracingIncludes: { '/mcp': ['./content/**/*'] } },
   async redirects() {
     return [
       // The Jobs Index merged into Employer Check (29 Nov 2026).

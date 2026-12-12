@@ -7,7 +7,8 @@ export const metadata: Metadata = { title: 'Unsubscribe', robots: { index: false
 
 // One-click unsubscribe from the welcome email (teardown emails use Resend's
 // own per-recipient link). The link carries an HMAC of the address.
-export default async function UnsubscribePage({ searchParams }: { searchParams: { e?: string; t?: string } }) {
+export default async function UnsubscribePage(props: { searchParams: Promise<{ e?: string; t?: string }> }) {
+  const searchParams = await props.searchParams;
   const email = (searchParams.e || '').trim().toLowerCase()
   const valid = Boolean(email) && validUnsubscribe(email, searchParams.t || '')
   let done = false

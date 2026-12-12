@@ -8,7 +8,8 @@ export const metadata: Metadata = { title: 'Stop alerts', robots: { index: false
 
 // One-click "stop alerts" from an alert email. The link carries an HMAC of the
 // company and address, so it only stops the alert it was sent for.
-export default async function StopAlertPage({ searchParams }: { searchParams: { c?: string; e?: string; t?: string } }) {
+export default async function StopAlertPage(props: { searchParams: Promise<{ c?: string; e?: string; t?: string }> }) {
+  const searchParams = await props.searchParams;
   const key = (searchParams.c || '').trim()
   const email = (searchParams.e || '').trim().toLowerCase()
   const valid = Boolean(key && email) && validLink('alert', `${key}:${email}`, searchParams.t || '')

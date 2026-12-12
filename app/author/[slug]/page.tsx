@@ -11,11 +11,12 @@ export async function generateStaticParams() {
   return getAllAuthors().map((a) => ({ slug: a.slug }))
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string }
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string }>
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const author = getAuthor(params.slug)
   if (!author) return {}
   const canonical = `${SITE_URL}/author/${author.slug}`
@@ -32,7 +33,8 @@ export async function generateMetadata({
   }
 }
 
-export default function AuthorPage({ params }: { params: { slug: string } }) {
+export default async function AuthorPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const author = getAuthor(params.slug)
   if (!author) notFound()
 

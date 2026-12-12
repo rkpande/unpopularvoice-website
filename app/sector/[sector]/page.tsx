@@ -15,11 +15,12 @@ export async function generateStaticParams() {
   return getAllSectors().map((s) => ({ sector: s.slug }))
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { sector: string }
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ sector: string }>
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const sector = getSectorBySlug(params.sector)
   if (!sector) return {}
   const canonical = `${SITE_URL}/sector/${sector.slug}`
@@ -38,7 +39,8 @@ export async function generateMetadata({
   }
 }
 
-export default function SectorPage({ params }: { params: { sector: string } }) {
+export default async function SectorPage(props: { params: Promise<{ sector: string }> }) {
+  const params = await props.params;
   const sector = getSectorBySlug(params.sector)
   if (!sector) notFound()
 

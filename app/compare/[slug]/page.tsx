@@ -66,7 +66,8 @@ export async function generateStaticParams() {
   return []
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const cmp = getComparisonBySlug(params.slug)
   if (!cmp) return {}
 
@@ -100,7 +101,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 }
 
-export default function ComparisonPage({ params }: { params: { slug: string } }) {
+export default async function ComparisonPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const cmp = getComparisonBySlug(params.slug)
   if (!cmp) notFound()
 

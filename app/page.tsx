@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getAllArticles, getFeaturedArticle, formatDisplayDate, parseUpdatedAt } from '@/lib/articles'
 import { getAllComparisons } from '@/lib/comparisons'
-import { onePerCompany } from '@/lib/financials'
+import { getIndexedCompanies, onePerCompany } from '@/lib/financials'
 import { getContradictionArticles } from '@/lib/spectrum'
 import Hero from '@/components/home/Hero'
 import FeaturedArticle from '@/components/home/FeaturedArticle'
@@ -11,6 +11,7 @@ import SpectrumBand from '@/components/home/SpectrumBand'
 import IndexesPanel from '@/components/home/IndexesPanel'
 import TeardownDirectory from '@/components/home/TeardownDirectory'
 import WhoReads from '@/components/home/WhoReads'
+import AskAiBand from '@/components/home/AskAiBand'
 
 export const metadata: Metadata = {
   title: 'Indian Startup Revenue & Profit (From Filings, Not PR)',
@@ -106,6 +107,8 @@ export default function HomePage() {
  )}
 
  <IndexesPanel />
+
+ <AskAiBand companyCount={getIndexedCompanies(onePerCompany(all)).length} />
 
  <TeardownDirectory articles={all} />
 

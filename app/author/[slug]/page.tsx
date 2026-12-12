@@ -60,7 +60,7 @@ export default function AuthorPage({ params }: { params: { slug: string } }) {
   const profileLd = {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
-    dateModified: articles[0]?.updatedAt ? new Date(articles[0].updatedAt).toISOString() : undefined,
+    dateModified: articles[0]?.updatedAt ? parseUpdatedAt(articles[0].updatedAt).toISOString() : undefined,
     url: canonical,
     inLanguage: 'en-IN',
     isPartOf: { '@id': `${SITE_URL}/#website` },

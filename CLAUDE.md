@@ -336,6 +336,6 @@ npm run build && vercel --prod
 
 The build must not print `warn <slug>: not in the indexes yet` for the article you are publishing.
 
-Then update `public/llms.txt` with the new entry (slug + title).
+`/llms.txt` and `/llms-full.txt` are generated from the content (lib/llms.ts); nothing to update by hand. After the production deploy, tell Bing: `node scripts/indexnow.mjs /<slug>` (plus any updated pages).
 
 Verify deployment: look for `readyState: READY` and `Aliased: https://unpopularvoice.com` in the Vercel CLI output. Then `curl -s https://unpopularvoice.com/<slug>` to confirm HTTP 200, the new title rendering, and zero em dashes.

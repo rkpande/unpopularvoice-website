@@ -12,6 +12,21 @@ import {
   indexSummary,
 } from '@/lib/financials'
 import type { ArticleMeta } from '@/lib/articles'
+import { datasetFreshness } from '@/lib/dataset-ld'
+
+// The slice of an article the client-side index grid needs.
+function gridFields(a: ArticleMeta): ArticleMeta {
+  const f = a.financials ? { ...a.financials, history: undefined } : undefined
+  return {
+    slug: a.slug,
+    title: a.title,
+    company: a.company,
+    sector: a.sector,
+    updatedAt: a.updatedAt,
+    financials: f,
+    employerScore: a.employerScore ? ({ profitability: a.employerScore.profitability } as ArticleMeta['employerScore']) : undefined,
+  } as ArticleMeta
+}
 
 export function generateMetadata(): Metadata {
   const { lossPct } = indexSummary(getAllArticles())
@@ -108,6 +123,7 @@ export default function ProfitabilityIndexPage() {
     license: 'https://creativecommons.org/licenses/by/4.0/',
     creator: { '@type': 'Organization', name: 'UnpopularVoice', url: 'https://unpopularvoice.com' },
     spatialCoverage: 'India',
+    ...datasetFreshness(),
     distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: 'https://unpopularvoice.com/profitability-index.csv' }],
   }
 
@@ -403,7 +419,9 @@ export default function ProfitabilityIndexPage() {
   Every company we&apos;ve analysed, with category and article.
  </h2>
  </div>
- <ProfitabilityIndexGrid companies={companies} />
+ {/* Only the fields the client grid reads: passing whole article records
+     shipped every summary, FAQ and score to the browser (~600 KB). */}
+ <ProfitabilityIndexGrid companies={companies.map(gridFields)} />
  </div>
  </div>
 

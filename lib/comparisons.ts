@@ -22,6 +22,7 @@ export interface ComparisonMeta {
   published?: boolean
   excerpt?: string
   author?: string                 // optional author slug override; defaults to primary author
+  faqItems?: { q: string; a: string }[] // shown on the page and marked up as FAQPage
   // Optional header figures per company, in companyA/B/C order, as
   // [revenueLabel, revenueValue, profitLabel, profitValue]. Use when the linked
   // articles lead with different years or bases, so the header compares like

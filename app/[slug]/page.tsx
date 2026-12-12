@@ -47,6 +47,8 @@ import JargonKey from '@/components/mdx/JargonKey'
 import { ProseTable, ProseCell } from '@/components/mdx/ProseTable'
 import VideoEmbed from '@/components/mdx/VideoEmbed'
 import BridgeChart from '@/components/mdx/BridgeChart'
+import { companyLd, sourceLd } from '@/lib/entity-ld'
+import FaqAnswer, { faqPlain } from '@/components/FaqAnswer'
 
 
 // Hero figures never wrap (a lone "Cr" on its own line misreads). On phones a
@@ -88,6 +90,14 @@ const mdxComponents = {
 }
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://unpopularvoice.com'
+
+// An empty list keeps pages out of the build (MDX compiles on first request)
+// but makes the route cacheable: each article is rendered once, served from the
+// CDN and refreshed by `revalidate`. Without this the route rendered on every
+// request with no-store headers.
+export async function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({
   params,
@@ -199,7 +209,8 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
     dateModified: modifiedIso,
     url: canonical,
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-    about: { '@type': 'Organization', name: article.company },
+    about: companyLd(article.company, article.cin),
+    ...(article.dataSource ? { isBasedOn: sourceLd(article.dataSource, article.company, article.cin) } : {}),
     articleSection: sectorName,
     inLanguage: 'en-IN',
     isAccessibleForFree: true,
@@ -226,7 +237,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
               mainEntity: faqs.map((item) => ({
                 '@type': 'Question',
                 name: item.q,
-                acceptedAnswer: { '@type': 'Answer', text: item.a },
+                acceptedAnswer: { '@type': 'Answer', text: faqPlain(item.a) },
               })),
             }),
           }}
@@ -376,7 +387,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
                     <span className="font-sans text-base font-semibold text-black leading-snug">{item.q}</span>
                     <span aria-hidden="true" className="shrink-0 mt-0.5 font-sans text-lg text-gray-500 transition-transform group-open:rotate-45">+</span>
                   </summary>
-                  <p className="pb-4 pr-8 font-sans text-base text-gray-700 leading-relaxed">{item.a}</p>
+                  <p className="pb-4 pr-8 font-sans text-base text-gray-700 leading-relaxed"><FaqAnswer text={item.a} /></p>
                 </details>
               ))}
             </div>

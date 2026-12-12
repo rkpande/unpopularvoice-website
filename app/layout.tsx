@@ -53,7 +53,6 @@ export const metadata: Metadata = {
  },
   alternates: {
   canonical: SITE_URL,
-  types: { 'application/rss+xml': `${SITE_URL}/feed.xml` },
  },
 }
 
@@ -111,6 +110,12 @@ export default function RootLayout({
 }) {
   return (
  <html lang="en" className={`${playfair.variable} ${inter.variable}`}>
+  {/* The feed link sits here, not in metadata.alternates, because every page
+      sets its own alternates (canonical) and that would drop it everywhere
+      but the home page. */}
+  <head>
+   <link rel="alternate" type="application/rss+xml" title="UnpopularVoice" href={`${SITE_URL}/feed.xml`} />
+  </head>
  <body className="font-sans bg-white text-black antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-black focus:text-white focus:px-4 focus:py-3 focus:rounded-md font-sans text-sm font-semibold">
           Skip to content

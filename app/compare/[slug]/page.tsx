@@ -10,6 +10,8 @@ export const revalidate = 86400
 
 import { getAllComparisons, getComparisonBySlug } from '@/lib/comparisons'
 import { formatDisplayDate, parseUpdatedAt, firstSentence, leadSentences } from '@/lib/articles'
+import { companyLd } from '@/lib/entity-ld'
+import FaqAnswer, { faqPlain } from '@/components/FaqAnswer'
 import { getPrimaryAuthor, getAuthor } from '@/lib/authors'
 import { lastModified, bylineCorrection } from '@/lib/corrections'
 import CorrectionsNote from '@/components/CorrectionsNote'
@@ -56,6 +58,14 @@ function bestCompareDesc(cmp: { metaDescription?: string; excerpt?: string; thes
   return leadSentences([md && md.length < 90 ? md : '', cmp.excerpt, cmp.thesis].filter(Boolean).join(' '), 110, 160)
 }
 
+// An empty list keeps pages out of the build (MDX compiles on first request)
+// but makes the route cacheable: each comparison is rendered once, served from the
+// CDN and refreshed by `revalidate`. Without this the route rendered on every
+// request with no-store headers.
+export async function generateStaticParams() {
+  return []
+}
+
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const cmp = getComparisonBySlug(params.slug)
   if (!cmp) return {}
@@ -99,10 +109,24 @@ export default function ComparisonPage({ params }: { params: { slug: string } })
 
   const canonical = `${SITE_URL}/compare/${cmp.slug}`
   const ogImage = `${SITE_URL}/og?title=${encodeURIComponent(cmp.title)}&company=${encodeURIComponent(cmp.category)}&sector=${encodeURIComponent(cmp.category)}`
-  const companies = [cmp.metaA, cmp.metaB, cmp.metaC].filter(Boolean) as Array<{ company: string; slug: string }>
+  const companies = [cmp.metaA, cmp.metaB, cmp.metaC].filter(Boolean) as Array<{ company: string; slug: string; cin?: string }>
   const isoDate = parseUpdatedAt(cmp.updatedAt).toISOString()
   const modifiedIso = lastModified(cmp.updatedAt, cmp.corrections).toISOString()
   const latestCorrection = bylineCorrection(cmp.updatedAt, cmp.corrections)
+
+  // FAQs are shown on the page and marked up from the same list.
+  const faqs = cmp.faqItems ?? []
+  const faqLd = faqs.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: faqPlain(item.a) },
+        })),
+      }
+    : null
 
   const breadcrumbLd = {
     '@context': 'https://schema.org',
@@ -132,11 +156,7 @@ export default function ComparisonPage({ params }: { params: { slug: string } })
     dateModified: modifiedIso,
     url: canonical,
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-    about: companies.map((c) => ({
-      '@type': 'Organization',
-      name: c.company,
-      url: `${SITE_URL}/${c.slug}`,
-    })),
+    about: companies.map((c) => companyLd(c.company, c.cin, `${SITE_URL}/${c.slug}`)),
     articleSection: cmp.category,
     inLanguage: 'en-IN',
     isAccessibleForFree: true,
@@ -147,6 +167,7 @@ export default function ComparisonPage({ params }: { params: { slug: string } })
     <div className="min-h-[calc(100vh-72px)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />}
       {/* Hero */}
       <div className="bg-black">
         <div className="max-w-4xl mx-auto px-4 sm:px-8 pt-16 pb-12">
@@ -202,6 +223,22 @@ export default function ComparisonPage({ params }: { params: { slug: string } })
             }}
           />
         </div>
+        {faqs.length > 0 && (
+          <section aria-labelledby="questions-h" className="not-prose mt-12">
+            <h2 id="questions-h" className="font-serif text-black text-2xl font-bold mb-2">Questions about this comparison</h2>
+            <div className="border-t border-gray-200">
+              {faqs.map((item) => (
+                <details key={item.q} className="group border-b border-gray-200">
+                  <summary className="flex items-start justify-between gap-4 cursor-pointer list-none min-h-[48px] py-3 [&::-webkit-details-marker]:hidden">
+                    <span className="font-sans text-base font-semibold text-black leading-snug">{item.q}</span>
+                    <span aria-hidden="true" className="shrink-0 mt-0.5 font-sans text-lg text-gray-500 transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="pb-4 pr-8 font-sans text-base text-gray-700 leading-relaxed"><FaqAnswer text={item.a} /></p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
         <CorrectionsNote corrections={cmp.corrections} />
       </article>
 

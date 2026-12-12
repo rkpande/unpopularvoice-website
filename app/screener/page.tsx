@@ -4,6 +4,7 @@ import { getAllArticles } from '@/lib/articles'
 import { getFinancials, getIndexedCompanies, onePerCompany, netMarginPct, revenueGrowthPct, bufferMonths } from '@/lib/financials'
 import { primarySector } from '@/lib/sectors'
 import ScreenerGrid, { type ScreenerRow } from '@/components/browse/ScreenerGrid'
+import { datasetFreshness } from '@/lib/dataset-ld'
 
 const SITE_URL = 'https://unpopularvoice.com'
 
@@ -51,6 +52,7 @@ export default function ScreenerPage() {
     license: 'https://creativecommons.org/licenses/by/4.0/',
     creator: { '@type': 'Organization', name: 'UnpopularVoice', url: SITE_URL },
     spatialCoverage: 'India',
+    ...datasetFreshness(),
     distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE_URL}/profitability-index.csv` }],
   }
 

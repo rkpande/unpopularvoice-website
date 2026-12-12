@@ -4,18 +4,39 @@ import matter from 'gray-matter'
 
 const ARTICLES_DIR = path.join(process.cwd(), 'content/articles')
 
-// Parses "21 April 2026", "21 April 2026 14:30", "April 2026", or ISO strings
+// Parses "21 April 2026", "21 April 2026 14:30", "April 2026", or ISO strings.
+// Frontmatter times are India time (IST, UTC+5:30), whatever the build server's
+// time zone. A date without a time is read as midday IST, so it stays on the
+// same calendar day in both IST and UTC.
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+const IST_OFFSET_MS = 330 * 60 * 1000
+
+function istTime(day: number, month: string, year: number, hh = 12, mm = 0, ss = 0): number {
+  const m = MONTHS.indexOf(month.toLowerCase())
+  if (m < 0) return NaN
+  return Date.UTC(year, m, day, hh, mm, ss) - IST_OFFSET_MS
+}
+
 function parseArticleDate(s: string): number {
   if (!s) return 0
   // "DD Month YYYY HH:MM" (with optional seconds)
-  const withTime = s.match(/^(\d{1,2})\s+(\w+)\s+(\d{4})\s+(\d{1,2}:\d{2}(?::\d{2})?)$/)
-  if (withTime) return new Date(`${withTime[2]} ${withTime[1]}, ${withTime[3]} ${withTime[4]}`).getTime()
+  const withTime = s.match(/^(\d{1,2})\s+(\w+)\s+(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/)
+  if (withTime) {
+    const t = istTime(+withTime[1], withTime[2], +withTime[3], +withTime[4], +withTime[5], +(withTime[6] ?? 0))
+    if (!isNaN(t)) return t
+  }
   // "DD Month YYYY"
   const full = s.match(/^(\d{1,2})\s+(\w+)\s+(\d{4})$/)
-  if (full) return new Date(`${full[2]} ${full[1]}, ${full[3]}`).getTime()
+  if (full) {
+    const t = istTime(+full[1], full[2], +full[3])
+    if (!isNaN(t)) return t
+  }
   // "Month YYYY"
   const monthYear = s.match(/^(\w+)\s+(\d{4})$/)
-  if (monthYear) return new Date(`${monthYear[1]} 1, ${monthYear[2]}`).getTime()
+  if (monthYear) {
+    const t = istTime(1, monthYear[1], +monthYear[2])
+    if (!isNaN(t)) return t
+  }
   // ISO or anything else
   const d = new Date(s)
   return isNaN(d.getTime()) ? 0 : d.getTime()

@@ -397,6 +397,11 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
                 Request it
               </Link>
             </p>
+            <p className="font-sans text-sm text-gray-600">
+              <Link href="/ai" className="inline-flex items-center min-h-[44px] font-semibold text-black underline underline-offset-4 hover:text-brand-red">
+                Ask your AI about {article.company}&apos;s audited numbers
+              </Link>
+            </p>
           </section>
         )}
         <ArticleSubscribe company={article.company} />

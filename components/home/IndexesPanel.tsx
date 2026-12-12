@@ -70,6 +70,19 @@ export default function IndexesPanel() {
             </Link>
           ))}
         </div>
+
+        {/* A quiet pointer to the MCP server (/ai) for readers who use AI assistants. */}
+        <Link
+          href="/ai"
+          className="group mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-6 border border-gray-200 hover:border-black rounded-xl px-6 py-4 min-h-[44px] transition-colors"
+        >
+          <p className="font-sans text-gray-700 text-[15px] leading-relaxed">
+            <span className="font-semibold text-black">Ask your AI.</span> Use ChatGPT or Claude to ask about any company here, answered from the same audited accounts.
+          </p>
+          <span className="shrink-0 font-sans text-brand-red text-sm font-semibold group-hover:underline">
+            Set it up in a minute <span aria-hidden="true">→</span>
+          </span>
+        </Link>
       </div>
     </section>
   )

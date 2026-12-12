@@ -22,7 +22,21 @@ export default function Hero({ topArticles, teardownCount, companyCount }: HeroP
     <section className="bg-black">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         <div>
-          <div className="w-12 h-1 bg-brand-red mb-6 sm:mb-8" />
+          <Link
+            href="/ai"
+            className="group inline-flex items-center gap-2.5 min-h-[44px] mb-6 sm:mb-8 pl-1.5 pr-4 py-1.5 rounded-full border border-white/20 bg-white/5 hover:border-white/50 hover:bg-white/10 transition-colors"
+          >
+            <span className="rounded-full bg-brand-red px-2.5 py-1 font-sans text-[11px] font-bold uppercase tracking-wider text-white">
+              New
+            </span>
+            <span className="font-sans text-sm font-medium text-white">
+              <span className="sm:hidden">Use it inside Claude or ChatGPT</span>
+              <span className="hidden sm:inline">Use UnpopularVoice inside Claude or ChatGPT</span>
+            </span>
+            <span aria-hidden="true" className="text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-transform">
+              →
+            </span>
+          </Link>
           <h1 className="font-serif text-white text-5xl sm:text-6xl xl:text-7xl font-bold leading-[1.05] mb-5 sm:mb-6 text-balance">
             Startup growth, stripped of narratives.
           </h1>

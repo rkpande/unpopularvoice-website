@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toneClass, toneFor, type EmployerDimension } from '@/lib/employerTone'
 import RequestCompany from '@/components/RequestCompany'
+import ListingBadge from '@/components/ListingBadge'
 
 // One row of data per company, prepared on the server so the page ships only
 // what the cards show.
@@ -37,6 +38,7 @@ function Card({ row, selected, onToggle }: { row: EmployerRow; selected: boolean
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-serif text-black text-xl font-bold leading-snug">
             <Link href={`/${row.slug}`} className="hover:text-brand-red transition-colors">{row.company}</Link>
+            <ListingBadge company={row.company} className="ml-2 align-middle" />
           </h3>
           <span className={`shrink-0 border rounded-full px-2.5 py-0.5 font-sans text-[11px] font-bold tracking-wider uppercase ${v.chip}`}>
             {v.label}

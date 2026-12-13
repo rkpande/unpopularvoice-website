@@ -48,6 +48,8 @@ import { ProseTable, ProseCell } from '@/components/mdx/ProseTable'
 import VideoEmbed from '@/components/mdx/VideoEmbed'
 import BridgeChart from '@/components/mdx/BridgeChart'
 import { companyLd, sourceLd } from '@/lib/entity-ld'
+import ListingBadge from '@/components/ListingBadge'
+import { getListing, statusLine } from '@/lib/listings'
 import FaqAnswer, { faqPlain } from '@/components/FaqAnswer'
 
 
@@ -145,6 +147,7 @@ export default async function ArticlePage(props: { params: Promise<{ slug: strin
   const params = await props.params;
   const article = getArticleBySlug(params.slug)
   if (!article) notFound()
+  const listing = getListing(article.company)
 
   const breadcrumbLd = {
     '@context': 'https://schema.org',
@@ -279,6 +282,17 @@ export default async function ArticlePage(props: { params: Promise<{ slug: strin
       {/* Headline block, fused with hero numbers into one unit */}
       <div className="article-col pt-14 pb-0">
         <div className="w-12 h-1 bg-brand-red mb-8" />
+        {listing && (
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mb-5 font-sans text-sm text-gray-600 leading-snug">
+            <ListingBadge company={article.company} />
+            <span>
+              {statusLine(listing)}{' '}
+              <a href="/ipo" className="font-semibold text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black">
+                See the IPO tracker
+              </a>
+            </span>
+          </p>
+        )}
         <h1 className="font-serif text-black text-[2.5rem] sm:text-5xl font-bold leading-[1.1] mb-8">
           {article.title}
         </h1>

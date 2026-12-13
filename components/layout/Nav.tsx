@@ -40,6 +40,7 @@ const GROUPS: NavGroup[] = [
     items: [
       { label: 'Profitability Index', href: '/profitability-index', hint: "Who's actually making money?" },
       { label: 'Screener', href: '/screener', hint: 'Every company, sortable' },
+      { label: 'IPO Tracker', href: '/ipo', hint: 'Listed, bidding, or filed a DRHP' },
       { label: 'Employer Check', href: '/employer-check', hint: 'Is this startup safe to join?' },
       { label: 'Ask your AI', href: '/ai', hint: 'Use our audited figures in ChatGPT or Claude' },
     ],

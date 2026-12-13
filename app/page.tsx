@@ -12,6 +12,7 @@ import IndexesPanel from '@/components/home/IndexesPanel'
 import TeardownDirectory from '@/components/home/TeardownDirectory'
 import WhoReads from '@/components/home/WhoReads'
 import AskAiBand from '@/components/home/AskAiBand'
+import IpoBand from '@/components/home/IpoBand'
 
 export const metadata: Metadata = {
   title: 'Indian Startup Revenue & Profit (From Filings, Not PR)',
@@ -52,7 +53,8 @@ export default function HomePage() {
       { '@type': 'SiteNavigationElement', position: 3, name: 'Reality Check', description: 'Hype vs audit: who is actually profitable', url: 'https://unpopularvoice.com/reality-check' },
       { '@type': 'SiteNavigationElement', position: 4, name: 'Profitability Index', description: 'Ranking of Indian startups by audited profit', url: 'https://unpopularvoice.com/profitability-index' },
       { '@type': 'SiteNavigationElement', position: 5, name: 'Employer Check', description: 'Is this startup safe to join? Audited financial health of Indian startups as employers', url: 'https://unpopularvoice.com/employer-check' },
-      { '@type': 'SiteNavigationElement', position: 6, name: 'Methodology', description: 'How we read public filings and score companies', url: 'https://unpopularvoice.com/methodology' },
+      { '@type': 'SiteNavigationElement', position: 6, name: 'IPO Tracker', description: 'Indian startups that have listed or published an IPO prospectus', url: 'https://unpopularvoice.com/ipo' },
+      { '@type': 'SiteNavigationElement', position: 7, name: 'Methodology', description: 'How we read public filings and score companies', url: 'https://unpopularvoice.com/methodology' },
     ],
   }
 
@@ -60,6 +62,8 @@ export default function HomePage() {
  <>
  <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteNavLd) }} />
  <Hero topArticles={heroArticles} teardownCount={teardownCount} companyCount={companyCount} />
+
+ <IpoBand articles={all} />
 
  <ContradictionCards articles={contradictionPool} />
 

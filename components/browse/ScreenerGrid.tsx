@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { signTone, toneText } from '@/lib/tone'
+import ListingBadge from '@/components/ListingBadge'
 
 export interface ScreenerRow {
   slug: string
@@ -121,7 +122,10 @@ export default function ScreenerGrid({ rows, sectors }: { rows: ScreenerRow[]; s
           {shown.slice(0, limit).map((r) => (
             <li key={r.slug} className="rounded-lg border border-gray-200 p-4">
               <div className="flex items-baseline justify-between gap-3">
-                <Link href={`/${r.slug}`} className="font-serif text-lg font-bold text-black hover:text-brand-red">{r.company}</Link>
+                <span className="flex flex-wrap items-center gap-2">
+                  <Link href={`/${r.slug}`} className="font-serif text-lg font-bold text-black hover:text-brand-red">{r.company}</Link>
+                  <ListingBadge company={r.company} />
+                </span>
                 <span className="shrink-0 font-sans text-xs text-gray-500">{r.period} · {r.basis}</span>
               </div>
               <p className="font-sans text-sm text-gray-500">{r.sector}</p>
@@ -174,7 +178,10 @@ export default function ScreenerGrid({ rows, sectors }: { rows: ScreenerRow[]; s
             {shown.map((r) => (
               <tr key={r.slug} className="border-b border-gray-100 hover:bg-gray-50">
                 <td className="py-2.5 pr-3">
-                  <Link href={`/${r.slug}`} className="font-semibold text-black hover:text-brand-red">{r.company}</Link>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Link href={`/${r.slug}`} className="font-semibold text-black hover:text-brand-red">{r.company}</Link>
+                    <ListingBadge company={r.company} />
+                  </span>
                   <span className="block text-xs text-gray-500">{r.sector}</span>
                 </td>
                 <td className="py-2.5 pr-3 text-gray-600 whitespace-nowrap">{r.period}<span className="block text-xs">{r.basis}</span></td>

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ArticleMeta } from '@/lib/articles'
 import { signTone, toneText } from '@/lib/tone'
 import SubscribeForm from './SubscribeForm'
+import ListingBadge from '@/components/ListingBadge'
 
 interface HeroProps {
   topArticles: ArticleMeta[]
@@ -62,9 +63,12 @@ export default function Hero({ topArticles, teardownCount, companyCount }: HeroP
                 href={`/${a.slug}`}
                 className="bg-white/5 hover:bg-white/10 transition-colors rounded-b-lg p-4 sm:p-5 border-t-4 border-brand-red flex flex-row sm:flex-col gap-4 sm:gap-3 items-baseline sm:items-stretch"
               >
-                <p className="font-sans font-bold text-white/70 text-[11px] uppercase tracking-widest w-20 shrink-0 sm:w-auto">
-                  {a.company}
-                </p>
+                <div className="w-20 shrink-0 sm:w-auto flex flex-col sm:flex-row sm:flex-wrap sm:items-center items-start gap-1.5">
+                  <p className="font-sans font-bold text-white/70 text-[11px] uppercase tracking-widest">
+                    {a.company}
+                  </p>
+                  <ListingBadge company={a.company} ground="dark" />
+                </div>
                 {a.heroNumbers?.[0] && (
                   <div className="flex-1 sm:flex-none">
                     <p className={`font-serif text-2xl font-bold leading-none whitespace-nowrap ${figureClass(a.heroNumbers[0].value, a.heroNumbers[0].label)}`}>

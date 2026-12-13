@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ArticleMeta } from '@/lib/articles'
 import { getAllSectors, primarySector, sectorSlug } from '@/lib/sectors'
+import ListingBadge from '@/components/ListingBadge'
 
 // Every published teardown, grouped by sector, linked from the homepage.
 // The homepage is the page search engines visit most; this gives them (and
@@ -53,7 +54,10 @@ export default function TeardownDirectory({ articles }: { articles: ArticleMeta[
                   {list.map((a) => (
                     <li key={a.slug}>
                       <Link href={`/${a.slug}`} className="group/link block py-1.5">
-                        <span className="font-sans text-sm font-semibold text-black group-hover/link:text-brand-red">{a.company}</span>
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="font-sans text-sm font-semibold text-black group-hover/link:text-brand-red">{a.company}</span>
+                          <ListingBadge company={a.company} />
+                        </span>
                         <span className="block font-sans text-sm text-gray-600 leading-snug">{a.title}</span>
                       </Link>
                     </li>

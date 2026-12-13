@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import type { ArticleMeta } from '@/lib/articles'
+import ListingBadge from '@/components/ListingBadge'
 import { categorizeProfitability, getFinancials, type ProfitCategory } from '@/lib/financials'
 
 const categoryConfig: Record<ProfitCategory, {
@@ -128,8 +129,9 @@ function Card({ article }: { article: ArticleMeta }) {
         </div>
 
         {/* Company name */}
-        <h3 className="font-serif text-black text-xl font-bold leading-tight mb-1 group-hover:text-brand-red transition-colors">
+        <h3 className="flex flex-wrap items-center gap-2 font-serif text-black text-xl font-bold leading-tight mb-1 group-hover:text-brand-red transition-colors">
           {article.company}
+          <ListingBadge company={article.company} />
         </h3>
         <p className="font-sans text-gray-500 text-xs mb-5 leading-snug line-clamp-2">
           {cfg.description}

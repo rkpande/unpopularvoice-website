@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ArticleMeta } from '@/lib/articles'
 import { getContradictionArticles } from '@/lib/spectrum'
+import ListingBadge from '@/components/ListingBadge'
 
 export default function ContradictionCards({ articles }: { articles: ArticleMeta[] }) {
   const picks = getContradictionArticles(articles, 4)
@@ -30,13 +31,16 @@ export default function ContradictionCards({ articles }: { articles: ArticleMeta
               }`}
             >
               <div>
-                <p
-                  className={`font-sans text-[11px] tracking-[0.25em] uppercase font-semibold mb-4 ${
-                    i === 0 ? 'text-white/60' : 'text-gray-500'
-                  }`}
-                >
-                  {a.company}
-                </p>
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  <p
+                    className={`font-sans text-[11px] tracking-[0.25em] uppercase font-semibold ${
+                      i === 0 ? 'text-white/60' : 'text-gray-500'
+                    }`}
+                  >
+                    {a.company}
+                  </p>
+                  <ListingBadge company={a.company} ground={i === 0 ? 'dark' : 'light'} />
+                </div>
                 <p
                   className={`font-serif text-2xl font-bold leading-[1.15] ${
                     i === 0 ? 'group-hover:text-white' : 'group-hover:text-brand-red'

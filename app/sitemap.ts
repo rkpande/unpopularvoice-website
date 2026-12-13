@@ -4,6 +4,7 @@ import { getAllSectors, MIN_INDEXABLE_SECTOR } from '@/lib/sectors'
 import { getAllAuthors } from '@/lib/authors'
 import { lastModified } from '@/lib/corrections'
 import type { MetadataRoute } from 'next'
+import { CHECKED_AT } from '@/lib/listings'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://unpopularvoice.com'
 
@@ -45,6 +46,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/profitability-index`,
       lastModified: latest,
       changeFrequency: 'weekly',
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/ipo`,
+      lastModified: new Date(`${CHECKED_AT}T12:00:00+05:30`),
+      changeFrequency: 'daily',
       priority: 0.85,
     },
     {

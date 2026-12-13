@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ArticleMeta } from '@/lib/articles'
 import { SPECTRUM, type SpectrumKey, bucketArticles } from '@/lib/spectrum'
+import ListingBadge from '@/components/ListingBadge'
 
 const ORDER: SpectrumKey[] = ['working', 'scaling', 'progress', 'restructuring', 'broken']
 
@@ -58,8 +59,9 @@ export default function SpectrumBand({ articles }: { articles: ArticleMeta[] }) 
                           href={`/${a.slug}`}
                           className="block group"
                         >
-                          <p className="font-sans text-[11px] tracking-widest uppercase text-gray-500 mb-0.5">
+                          <p className="flex flex-wrap items-center gap-2 font-sans text-[11px] tracking-widest uppercase text-gray-500 mb-1">
                             {a.company}
+                            <ListingBadge company={a.company} />
                           </p>
                           <p className="font-serif text-black text-[1.0625rem] font-bold leading-snug group-hover:text-brand-red transition-colors line-clamp-2">
                             {a.title}

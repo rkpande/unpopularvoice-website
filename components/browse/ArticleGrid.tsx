@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import type { ArticleMeta } from '@/lib/articles'
 import { formatDisplayDate } from '@/lib/date-utils'
+import ListingBadge from '@/components/ListingBadge'
 
 function topSector(sector: string) {
   return sector.split('/')[0].trim()
@@ -77,10 +78,13 @@ export default function ArticleGrid({ articles, pageSize }: Props) {
  </span>
  </div>
 
- {/* Company name */}
- <p className="font-sans text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">
+ {/* Company name, with its IPO status when it has one */}
+ <div className="flex items-center gap-2 mb-3">
+ <p className="font-sans text-xs font-bold text-gray-500 uppercase tracking-widest">
  {article.company}
  </p>
+ <ListingBadge company={article.company} />
+ </div>
 
  {/* Hero numbers, the financial data upfront */}
  {article.heroNumbers?.[0] ? (

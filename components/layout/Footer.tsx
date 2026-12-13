@@ -60,6 +60,9 @@ export default function Footer() {
  <Link href="/screener" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
   Screener
  </Link>
+ <Link href="/ipo" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
+  IPO Tracker
+ </Link>
  <Link href="/employer-check" className="inline-flex items-center min-h-[44px] text-white/60 text-sm font-sans hover:text-white/80 transition-colors">
   Employer Check
  </Link>

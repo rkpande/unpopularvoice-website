@@ -1,4 +1,5 @@
 import legalEntities from './legal-entities.json'
+import { getListing } from './listings'
 
 // Legal names keyed by CIN, from the database of filed accounts
 // (regenerate with the export when a new company is added).
@@ -10,12 +11,17 @@ const LEGAL: Record<string, string> = legalEntities
 export function companyLd(company: string, cin?: string, url?: string) {
   const id = cin?.trim().toUpperCase()
   const legalName = id ? LEGAL[id] : undefined
+  // Listed companies carry their exchange symbol, so answer engines can tie
+  // the brand to the traded share.
+  const listing = getListing(company)
+  const ticker = listing?.stage === 'listed' ? `NSE: ${listing.symbol}` : undefined
   return {
     '@type': 'Organization',
     name: company,
     ...(legalName ? { legalName } : {}),
     ...(id ? { identifier: { '@type': 'PropertyValue', propertyID: 'CIN', value: id } } : {}),
     ...(url ? { url } : {}),
+    ...(ticker ? { tickerSymbol: ticker } : {}),
   }
 }
 

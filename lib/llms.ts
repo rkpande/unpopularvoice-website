@@ -47,6 +47,7 @@ export function buildLlmsTxt(): string {
   out.push(`- [Profitability Index](${SITE}/profitability-index): every company covered, ranked by audited profit and margin; CSV at ${SITE}/profitability-index.csv`)
   out.push(`- [Screener](${SITE}/screener): revenue, growth, profit, margin and net worth for every company covered`)
   out.push(`- [Employer Check](${SITE}/employer-check): is a startup safe to join, from its audited accounts`)
+  out.push(`- [IPO Tracker](${SITE}/ipo): which covered startups have listed, are taking IPO bids or have published a draft prospectus, with dates and sources`)
   out.push(`- [All teardowns](${SITE}/articles)`, `- [All comparisons](${SITE}/compare)`, '')
 
   out.push('## Comparisons', '')

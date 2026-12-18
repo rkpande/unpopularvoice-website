@@ -2,7 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "app/api/newsletter/route.ts": {
-      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    },
+    "app/api/ipo-scan/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
     }
   },
   "schedules": {
@@ -10,6 +21,11 @@
       "schedule": "0 9 * * *",
       "timezone": "Asia/Kolkata",
       "function": "api/newsletter"
+    },
+    "ipo-scan": {
+      "schedule": "20 */3 * * *",
+      "timezone": "Asia/Kolkata",
+      "function": "api/ipo-scan"
     }
   }
 }

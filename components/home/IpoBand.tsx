@@ -30,7 +30,7 @@ export default function IpoBand({ articles }: { articles: ArticleMeta[] }) {
       total: listed.length,
       items: listed.slice(0, 4),
       href: '/ipo#listed',
-      detail: (l) => (l.stage === 'listed' ? `${fmtIso(l.listedOn)}, NSE: ${l.symbol}` : ''),
+      detail: (l) => (l.stage === 'listed' ? `${fmtIso(l.listedOn)}${l.symbol ? `, NSE: ${l.symbol}` : ''}` : ''),
     },
   ]
 
@@ -59,7 +59,10 @@ export default function IpoBand({ articles }: { articles: ArticleMeta[] }) {
                 <span className="font-sans text-[11px] tracking-[0.2em] uppercase font-bold text-black">{c.title}</span>
                 <span className="font-serif text-2xl font-bold text-black leading-none">{c.total}</span>
               </p>
-              <ul className="px-4 py-2 flex-1 divide-y divide-gray-100">
+              {c.items.length === 0 && (
+                <p className="px-4 py-4 flex-1 font-sans text-sm text-gray-600">None right now.</p>
+              )}
+              <ul className={`px-4 py-2 divide-y divide-gray-100 ${c.items.length ? 'flex-1' : 'hidden'}`}>
                 {c.items.map((l) => {
                   const slug = slugFor(l.company)
                   const inner = (

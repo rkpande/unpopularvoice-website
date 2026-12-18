@@ -14,7 +14,7 @@ export function companyLd(company: string, cin?: string, url?: string) {
   // Listed companies carry their exchange symbol, so answer engines can tie
   // the brand to the traded share.
   const listing = getListing(company)
-  const ticker = listing?.stage === 'listed' ? `NSE: ${listing.symbol}` : undefined
+  const ticker = listing?.stage === 'listed' && listing.symbol ? `NSE: ${listing.symbol}` : undefined
   return {
     '@type': 'Organization',
     name: company,

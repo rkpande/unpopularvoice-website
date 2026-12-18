@@ -1,0 +1,584 @@
+{
+ "checkedAt": "2026-12-18",
+ "rule": "incorporated 2005 or later, and a venture or growth fund named as a shareholder in the prospectus",
+ "nseSource": "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv",
+ "companies": [
+  {
+   "key": "navi",
+   "company": "Navi Limited",
+   "document": "Draft prospectus",
+   "posted": "2026-12-17",
+   "firstFiled": "2026-12-17",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/navi-limited-drhp_106341.html",
+   "incorporated": 2018,
+   "cin": null,
+   "backers": [
+    "Elevation / SAIF",
+    "Prosus / Naspers"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": null
+  },
+  {
+   "key": "razorpaysoftware",
+   "company": "Razorpay Software Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2026-12-03",
+   "firstFiled": "2026-12-03",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2026/razorpay-software-limited-udrhp-i_83084.html",
+   "incorporated": 2013,
+   "cin": "U62099KA2013PLC097389",
+   "backers": [
+    "Lightspeed",
+    "Matrix / Z47",
+    "Peak XV / Sequoia",
+    "Ribbit",
+    "Tiger Global",
+    "Y Combinator"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": null
+  },
+  {
+   "key": "atombergtechnologies",
+   "company": "Atomberg Technologies Limited",
+   "document": "Draft prospectus",
+   "posted": "2026-08-27",
+   "firstFiled": "2026-08-27",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/atomberg-technologies-limited-drhp_104037.html",
+   "incorporated": 2012,
+   "cin": "U72900MH2012PLC229788",
+   "backers": [
+    "Jungle Ventures",
+    "Steadview",
+    "A91"
+   ],
+   "issue": "₹450 Cr of new shares",
+   "noPromoter": false,
+   "listed": {
+    "symbol": "ATOMBERG",
+    "listedOn": "2026-12-18"
+   }
+  },
+  {
+   "key": "zetwerkmanufacturingbusinesses",
+   "company": "Zetwerk Manufacturing Businesses Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2026-08-14",
+   "firstFiled": "2026-08-14",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/zetwerk-manufacturing-businesses-limited-udrhp_103643.html",
+   "incorporated": 2017,
+   "cin": "U74999KA2017PLC128777",
+   "backers": [
+    "Accel",
+    "Kae Capital",
+    "Lightspeed",
+    "Peak XV / Sequoia",
+    "Steadview"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": {
+    "symbol": "ZETWERK",
+    "listedOn": "2026-10-23"
+   }
+  },
+  {
+   "key": "veritasfinance",
+   "company": "Veritas Finance Limited",
+   "document": "Draft prospectus",
+   "posted": "2026-08-03",
+   "firstFiled": "2026-08-03",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2026/veritas-finance-limited-drhp_103304.html",
+   "incorporated": 2015,
+   "cin": "U65923TN2015PLC100328",
+   "backers": [
+    "Caspian",
+    "Lok Capital",
+    "Norwest",
+    "Multiples"
+   ],
+   "issue": "₹900 Cr of new shares",
+   "noPromoter": true,
+   "listed": {
+    "symbol": "VERITASFIN",
+    "listedOn": "2026-12-16"
+   }
+  },
+  {
+   "key": "cultfit",
+   "company": "Cult.fit Limited",
+   "document": "Draft prospectus",
+   "posted": "2026-07-09",
+   "firstFiled": "2026-07-09",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/jul-2026/cult-fit-limited-drhp_102714.html",
+   "incorporated": 2016,
+   "cin": "U74999TN2016PLC176669",
+   "backers": [
+    "Accel",
+    "Chiratae / IDG",
+    "Endiya",
+    "Kalaari"
+   ],
+   "issue": "₹950 Cr of new shares",
+   "noPromoter": true,
+   "listed": null
+  },
+  {
+   "key": "socialworthtechnologies",
+   "company": "Social Worth Technologies Limited",
+   "document": "Draft prospectus",
+   "posted": "2026-07-01",
+   "firstFiled": "2026-07-01",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/jul-2026/social-worth-technologies-limited-drhp_102477.html",
+   "incorporated": 2015,
+   "cin": "U72200PN2015PLC157014",
+   "backers": [
+    "Chiratae / IDG",
+    "Eight Roads",
+    "Fidelity"
+   ],
+   "issue": "₹750 Cr of new shares",
+   "noPromoter": true,
+   "listed": {
+    "symbol": "FIBE",
+    "listedOn": "2026-12-17"
+   }
+  },
+  {
+   "key": "oravelstays",
+   "company": "Oravel Stays Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2026-06-30",
+   "firstFiled": "2026-06-30",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/jun-2026/oravel-stays-limited-udrhp-i_102455.html",
+   "incorporated": 2012,
+   "cin": "U63090GJ2012PLC107088",
+   "backers": [
+    "Lightspeed",
+    "Peak XV / Sequoia",
+    "SoftBank"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": {
+    "symbol": "PRISMOYO",
+    "listedOn": "2026-12-18"
+   }
+  },
+  {
+   "key": "zepto",
+   "company": "Zepto Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2026-06-09",
+   "firstFiled": "2026-06-09",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/jun-2026/zepto-limited-udrhp1_101929.html",
+   "incorporated": 2020,
+   "cin": "U46909MH2020PLC351339",
+   "backers": [
+    "Glade Brook",
+    "Nexus",
+    "StepStone"
+   ],
+   "issue": "₹8,010 Cr of new shares",
+   "noPromoter": false,
+   "listed": null
+  },
+  {
+   "key": "playsimplegames",
+   "company": "Playsimple Games Limited",
+   "document": "Draft prospectus",
+   "posted": "2026-04-29",
+   "firstFiled": "2026-04-29",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/apr-2026/playsimple-games-limited-drhp_101159.html",
+   "incorporated": 2014,
+   "cin": "U72900KA2014PLC077406",
+   "backers": [
+    "Chiratae / IDG",
+    "Elevation / SAIF"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": null
+  },
+  {
+   "key": "rentomojo",
+   "company": "Rentomojo Limited",
+   "document": "Draft prospectus",
+   "posted": "2026-04-06",
+   "firstFiled": "2026-04-06",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/apr-2026/rentomojo-limited-drhp_100746.html",
+   "incorporated": 2012,
+   "cin": "U72200KA2012PLC063551",
+   "backers": [
+    "Accel",
+    "Chiratae / IDG"
+   ],
+   "issue": "₹150 Cr of new shares",
+   "noPromoter": false,
+   "listed": {
+    "symbol": "RENTOMOJO",
+    "listedOn": "2026-09-17"
+   }
+  },
+  {
+   "key": "moneyview",
+   "company": "Moneyview Limited",
+   "document": "Offer document",
+   "posted": "2026-03-09",
+   "firstFiled": "2026-03-09",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/mar-2026/moneyview-limited_100187.html",
+   "incorporated": 2014,
+   "cin": "U72200KA2014PLC075775",
+   "backers": [
+    "Accel",
+    "Lok Capital",
+    "Nexus",
+    "Ribbit",
+    "Tiger Global"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": {
+    "symbol": "MONEYVIEW",
+    "listedOn": "2026-10-01"
+   }
+  },
+  {
+   "key": "turtlemintfintechsolutions",
+   "company": "Turtlemint Fintech Solutions Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2026-02-04",
+   "firstFiled": "2026-02-04",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/feb-2026/turtlemint-fintech-solutions-limited-udrhp-1_99493.html",
+   "incorporated": 2015,
+   "cin": "U74999MH2015PLC263315",
+   "backers": [
+    "Blume",
+    "Jungle Ventures",
+    "Nexus",
+    "Peak XV / Sequoia"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": {
+    "symbol": "TURTLEMINT",
+    "listedOn": "2026-06-29"
+   }
+  },
+  {
+   "key": "phonepe",
+   "company": "PhonePe Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2026-01-23",
+   "firstFiled": "2026-01-23",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/jan-2026/phonepe-limited-udrhp-i_99285.html",
+   "incorporated": 2012,
+   "cin": "U67190KA2012PLC176031",
+   "backers": [
+    "Tiger Global",
+    "General Atlantic"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": null
+  },
+  {
+   "key": "travelstacktech",
+   "company": "Travelstack Tech Limited",
+   "document": "Offer document",
+   "posted": "2026-01-02",
+   "firstFiled": "2026-01-02",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/jan-2026/travelstack-tech-limited_98786.html",
+   "incorporated": 2014,
+   "cin": "U74140DL2014PLC267404",
+   "backers": [
+    "Accel",
+    "Qualcomm Ventures"
+   ],
+   "issue": "₹250 Cr of new shares",
+   "noPromoter": false,
+   "listed": {
+    "symbol": "TRAVELPLUS",
+    "listedOn": "2026-12-11"
+   }
+  },
+  {
+   "key": "shiprocket",
+   "company": "Shiprocket Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2025-12-15",
+   "firstFiled": "2025-12-15",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2025/shiprocket-limited-udrhp_98357.html",
+   "incorporated": 2011,
+   "cin": "U72900DL2011PLC225614",
+   "backers": [
+    "Beenext",
+    "Info Edge"
+   ],
+   "issue": "₹1,100 Cr of new shares",
+   "noPromoter": true,
+   "listed": {
+    "symbol": "SHIPROCKET",
+    "listedOn": "2026-08-19"
+   }
+  },
+  {
+   "key": "acevector",
+   "company": "AceVector Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2025-12-09",
+   "firstFiled": "2025-12-09",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/dec-2025/acevector-limited-udrhp_98252.html",
+   "incorporated": 2007,
+   "cin": "U72300DL2007PLC168097",
+   "backers": [
+    "Alibaba / Ant",
+    "Bessemer",
+    "Nexus",
+    "Peak XV / Sequoia",
+    "Premji Invest"
+   ],
+   "issue": "₹300 Cr of new shares",
+   "noPromoter": false,
+   "listed": {
+    "symbol": "ACEVECTOR",
+    "listedOn": "2026-10-05"
+   }
+  },
+  {
+   "key": "shadowfaxtechnologies",
+   "company": "Shadowfax Technologies Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2025-10-31",
+   "firstFiled": "2025-10-31",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/shadowfax-technologies-limited-udrhp-i_97586.html",
+   "incorporated": 2015,
+   "cin": "U72300KA2015PLC150324",
+   "backers": [
+    "Eight Roads",
+    "Mirae Asset Venture",
+    "Qualcomm Ventures",
+    "Fidelity"
+   ],
+   "issue": "₹1,000 Cr of new shares",
+   "noPromoter": false,
+   "listed": {
+    "symbol": "SHADOWFAX",
+    "listedOn": "2026-01-28"
+   }
+  },
+  {
+   "key": "imaginemarketing",
+   "company": "Imagine Marketing Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2025-10-29",
+   "firstFiled": "2025-10-29",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/imagine-marketing-limited-udrhp_97510.html",
+   "incorporated": 2013,
+   "cin": "U52300MH2013PLC249758",
+   "backers": [
+    "Fireside",
+    "Qualcomm Ventures",
+    "Warburg Pincus"
+   ],
+   "issue": "₹500 Cr of new shares",
+   "noPromoter": false,
+   "listed": null
+  },
+  {
+   "key": "meesho",
+   "company": "Meesho Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2025-10-27",
+   "firstFiled": "2025-10-27",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/oct-2025/meesho-limited-udrhp_97453.html",
+   "incorporated": 2015,
+   "cin": "U74900KA2015PLC082263",
+   "backers": [
+    "Elevation / SAIF",
+    "Peak XV / Sequoia",
+    "Prosus / Naspers",
+    "SoftBank",
+    "WestBridge",
+    "Y Combinator",
+    "Think Investments"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": {
+    "symbol": "MEESHO",
+    "listedOn": "2025-12-10"
+   }
+  },
+  {
+   "key": "billionbrainsgarageventures",
+   "company": "Billionbrains Garage Ventures Limited (Groww)",
+   "document": "Updated draft prospectus",
+   "posted": "2025-09-17",
+   "firstFiled": "2025-09-17",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/sep-2025/billionbrains-garage-ventures-limited-groww-udrhp-1_96656.html",
+   "incorporated": 2018,
+   "cin": "U72900KA2018PLC109343",
+   "backers": [
+    "Peak XV / Sequoia",
+    "Ribbit"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": {
+    "symbol": "GROWW",
+    "listedOn": "2025-11-12"
+   }
+  },
+  {
+   "key": "physicswallah",
+   "company": "Physicswallah Limited",
+   "document": "Updated draft prospectus",
+   "posted": "2025-09-09",
+   "firstFiled": "2025-09-09",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/sep-2025/physicswallah-limited-udrhp-1_96466.html",
+   "incorporated": 2020,
+   "cin": "U80900UP2020PLC129223",
+   "backers": [
+    "Lightspeed",
+    "WestBridge"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": {
+    "symbol": "PWL",
+    "listedOn": "2025-11-18"
+   }
+  },
+  {
+   "key": "onemitechnologysolutions",
+   "company": "Onemi Technology Solutions Limited",
+   "document": "Offer document",
+   "posted": "2025-08-25",
+   "firstFiled": "2025-08-25",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2025/onemi-technology-solutions-limited_96285.html",
+   "incorporated": 2016,
+   "cin": "U72900MH2016PLC282573",
+   "backers": [
+    "Endiya",
+    "Ventureast",
+    "Vertex"
+   ],
+   "issue": "₹1,000 Cr of new shares",
+   "noPromoter": false,
+   "listed": {
+    "symbol": "KISSHT",
+    "listedOn": "2026-05-08"
+   }
+  },
+  {
+   "key": "lenskartsolutions",
+   "company": "Lenskart Solutions Limited",
+   "document": "Draft prospectus",
+   "posted": "2025-08-01",
+   "firstFiled": "2025-08-01",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/aug-2025/lenskart-solutions-limited-drhp_95763.html",
+   "incorporated": 2008,
+   "cin": "U33100DL2008PLC178355",
+   "backers": [
+    "Alpha Wave",
+    "Chiratae / IDG",
+    "SoftBank",
+    "Steadview",
+    "Fidelity",
+    "Premji Invest",
+    "TPG",
+    "Temasek"
+   ],
+   "issue": "₹2,150 Cr of new shares",
+   "noPromoter": false,
+   "listed": {
+    "symbol": "LENSKART",
+    "listedOn": "2025-11-10"
+   }
+  },
+  {
+   "key": "amagimedialabs",
+   "company": "Amagi Media Labs Limited",
+   "document": "Offer document",
+   "posted": "2025-07-31",
+   "firstFiled": "2025-07-31",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/jul-2025/amagi-media-labs-limited_95739.html",
+   "incorporated": 2008,
+   "cin": "U73100KA2008PLC045144",
+   "backers": [
+    "Accel",
+    "Norwest",
+    "General Atlantic",
+    "Premji Invest"
+   ],
+   "issue": "₹1,020 Cr of new shares",
+   "noPromoter": false,
+   "listed": {
+    "symbol": "AMAGI",
+    "listedOn": "2026-01-21"
+   }
+  },
+  {
+   "key": "curefoods",
+   "company": "Curefoods India Limited",
+   "document": "Offer document",
+   "posted": "2025-07-03",
+   "firstFiled": "2025-07-03",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/jul-2025/curefoods-india-limited_95013.html",
+   "incorporated": 2020,
+   "cin": "U55209KA2020PLC139614",
+   "backers": [
+    "Accel",
+    "Chiratae / IDG",
+    "Iron Pillar"
+   ],
+   "issue": null,
+   "noPromoter": false,
+   "listed": null
+  },
+  {
+   "key": "wakefitinnovations",
+   "company": "Wakefit Innovations Limited",
+   "document": "Offer document",
+   "posted": "2025-07-01",
+   "firstFiled": "2025-07-01",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/jul-2025/wakefit-innovations-limited_94933.html",
+   "incorporated": 2016,
+   "cin": "U52590KA2016PLC086582",
+   "backers": [
+    "Elevation / SAIF",
+    "Peak XV / Sequoia"
+   ],
+   "issue": "₹468 Cr of new shares",
+   "noPromoter": false,
+   "listed": {
+    "symbol": "WAKEFIT",
+    "listedOn": "2025-12-15"
+   }
+  },
+  {
+   "key": "capillarytechnologies",
+   "company": "Capillary Technologies India Limited",
+   "document": "Offer document",
+   "posted": "2025-06-20",
+   "firstFiled": "2025-06-20",
+   "sebiUrl": "https://www.sebi.gov.in/filings/public-issues/jun-2025/capillary-technologies-india-limited_94691.html",
+   "incorporated": 2012,
+   "cin": "U72200KA2012PLC063060",
+   "backers": [
+    "Peak XV / Sequoia",
+    "Qualcomm Ventures"
+   ],
+   "issue": "₹430 Cr of new shares",
+   "noPromoter": false,
+   "listed": {
+    "symbol": "CAPILLARY",
+    "listedOn": "2025-11-21"
+   }
+  }
+ ]
+}

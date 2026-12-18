@@ -7,7 +7,7 @@
 // entry and move CHECKED_AT. Confidential pre-filings are not listed: the
 // document is not public, so there is nothing to read yet.
 
-export const CHECKED_AT = '2026-12-13'
+export const CHECKED_AT = '2026-12-18'
 
 export type ListingStage = 'listed' | 'ipo' | 'filed'
 
@@ -22,8 +22,8 @@ export interface Listed extends Base {
   stage: 'listed'
   listedOn: string // ISO date of the first trading day
   exchanges: string[]
-  symbol: string // NSE symbol
-  issuePriceRs: number
+  symbol?: string // NSE symbol; left out until an exchange source confirms it
+  issuePriceRs?: number // left out until the allotment or an exchange notice confirms it
 }
 
 export interface IpoUnderWay extends Base {
@@ -47,6 +47,27 @@ export type Listing = Listed | IpoUnderWay | Filed
 
 export const LISTINGS: Listing[] = [
   // ── Listed ────────────────────────────────────────────────────────────
+  {
+    stage: 'listed',
+    company: 'OYO',
+    legalName: 'Oravel Stays Limited',
+    listedOn: '2026-12-18',
+    exchanges: ['NSE', 'BSE'],
+    symbol: 'PRISMOYO',
+    source: 'NSE list of equities (listed 18 December 2026, symbol PRISMOYO); price band was ₹12 to ₹13, final issue price not yet confirmed',
+    sourceUrl: 'https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv',
+  },
+  {
+    stage: 'listed',
+    company: 'InCred Holdings',
+    legalName: 'InCred Holdings Limited',
+    listedOn: '2026-12-16',
+    exchanges: ['NSE', 'BSE'],
+    symbol: 'INCRDFIN',
+    issuePriceRs: 130,
+    source: 'NSE list of equities (listed 16 December 2026, symbol INCRDFIN); issue price ₹130 at the top of the ₹123 to ₹130 band',
+    sourceUrl: 'https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv',
+  },
   {
     stage: 'listed',
     company: 'Zetwerk',
@@ -110,28 +131,6 @@ export const LISTINGS: Listing[] = [
   },
 
   // ── IPO under way ─────────────────────────────────────────────────────
-  {
-    stage: 'ipo',
-    company: 'OYO',
-    legalName: 'Oravel Stays Limited',
-    bidOpen: '2026-12-11',
-    bidClose: '2026-12-15',
-    listingDue: '2026-12-18',
-    priceBand: '₹12 to ₹13',
-    issueSize: '₹3,350 Cr, all new shares',
-    source: 'Red herring prospectus dated 5 December 2026 and price band announcement of 7 December 2026',
-  },
-  {
-    stage: 'ipo',
-    company: 'InCred Holdings',
-    legalName: 'InCred Holdings Limited',
-    bidOpen: '2026-12-09',
-    bidClose: '2026-12-11',
-    listingDue: '2026-12-16',
-    priceBand: '₹123 to ₹130',
-    issueSize: '₹1,494 Cr: ₹750 Cr of new shares and ₹744 Cr sold by existing holders',
-    source: 'Red herring prospectus, December 2026, and price band announcement',
-  },
 
   // ── Draft prospectus published ────────────────────────────────────────
   {
@@ -162,6 +161,17 @@ export const LISTINGS: Listing[] = [
     documentDate: '2026-01-21',
     note: 'An addendum was published on 8 December 2026. Price band and dates not yet set.',
     source: 'Updated draft red herring prospectus dated 21 January 2026; addendum on SEBI, 8 December 2026',
+  },
+  {
+    stage: 'filed',
+    company: 'boAt',
+    legalName: 'Imagine Marketing Limited',
+    document: 'Updated draft prospectus',
+    documentDate: '2025-10-28',
+    offer: 'Up to ₹500 Cr of new shares, plus up to ₹1,000 Cr sold by existing holders',
+    note: 'An earlier draft prospectus (January 2022) was withdrawn. Price band and dates not yet set.',
+    source: 'Updated draft red herring prospectus dated 28 October 2025, on SEBI from 29 October 2025',
+    sourceUrl: 'https://www.sebi.gov.in/filings/public-issues/oct-2025/imagine-marketing-limited-udrhp_97510.html',
   },
   {
     stage: 'filed',
@@ -206,7 +216,7 @@ export function badgeLabel(l: Listing): string {
 /** One plain sentence for an article page or a card's title text. */
 export function statusLine(l: Listing): string {
   if (l.stage === 'listed') {
-    return `Listed on ${l.exchanges.join(' and ')} since ${fmtIso(l.listedOn)} (NSE: ${l.symbol}), at an issue price of ₹${l.issuePriceRs}.`
+    return `Listed on ${l.exchanges.join(' and ')} since ${fmtIso(l.listedOn)}${l.symbol ? ` (NSE: ${l.symbol})` : ''}${l.issuePriceRs ? `, at an issue price of ₹${l.issuePriceRs}` : ''}.`
   }
   if (l.stage === 'ipo') {
     return `IPO bidding ${fmtIso(l.bidOpen, true)} to ${fmtIso(l.bidClose)}, price band ${l.priceBand}${l.listingDue ? `; listing due ${fmtIso(l.listingDue)}` : ''}.`

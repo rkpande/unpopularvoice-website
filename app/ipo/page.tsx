@@ -13,6 +13,7 @@ import {
   type Listing,
 } from '@/lib/listings'
 import ListingBadge from '@/components/ListingBadge'
+import { getPipeline, pipelineFor, pipelineOnly, recentlyListed, type PipelineCompany, type PipelinePayload } from '@/lib/ipo-pipeline'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://unpopularvoice.com'
 const PAGE_URL = `${SITE_URL}/ipo`
@@ -20,17 +21,31 @@ const PAGE_URL = `${SITE_URL}/ipo`
 const listed = listingsByStage('listed')
 const underWay = listingsByStage('ipo')
 const filed = listingsByStage('filed')
+// The SEBI list comes from Redis (written by the scheduled scan); the page is
+// rebuilt at most every 3 hours, and at once after each scan.
+export const revalidate = 10800
 
-export const metadata: Metadata = {
+function derive(p: PipelinePayload) {
+  const curated = LISTINGS.map((l) => l.legalName)
+  const queue = pipelineOnly(p, curated)
+  const alsoListed = recentlyListed(p, curated)
+  const queueTotal = queue.length + LISTINGS.filter((l) => l.stage !== 'listed' && pipelineFor(p, l.legalName)).length
+  return { queue, alsoListed, queueTotal }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { queueTotal } = derive(await getPipeline())
+  return {
   title: { absolute: 'Startup IPO Tracker India: Listed Startups and DRHP Filings | UnpopularVoice' },
-  description: `Which Indian startups have listed and which have published a draft prospectus (DRHP): ${listed.length} listed, ${underWay.length} IPOs under way, ${filed.length} drafts, each with its audited teardown.`,
+  description: `Which Indian startups have listed and which VC-backed startups have filed a draft prospectus (DRHP) with SEBI: ${listed.length} listed, ${queueTotal} VC-backed startups in SEBI's queue, read from SEBI's filings.`,
   alternates: { canonical: PAGE_URL },
   openGraph: {
     title: 'Indian startup IPOs, read from the prospectus',
-    description: `${listed.length} listed, ${underWay.length} IPOs under way, ${filed.length} draft prospectuses. Dated, sourced, and linked to each company's audited teardown.`,
+    description: `${listed.length} listed, ${underWay.length} IPOs under way, ${queueTotal} VC-backed startups with a prospectus at SEBI. Dated and sourced.`,
     url: PAGE_URL,
     type: 'website',
   },
+  }
 }
 
 // ₹ Cr with Indian grouping, sign kept.
@@ -44,12 +59,13 @@ interface Row {
   l: Listing
   teardown?: ArticleMeta // newest article about the company
   figures?: ArticleMeta // the article carrying its audited figures
+  pipe?: PipelineCompany // its entry in SEBI's queue, for the funds named
 }
 
-function rows(list: Listing[], all: ArticleMeta[], primary: ArticleMeta[]): Row[] {
+function rows(list: Listing[], all: ArticleMeta[], primary: ArticleMeta[], p: PipelinePayload): Row[] {
   return list.map((l) => {
     const match = (a: ArticleMeta) => a.company.toLowerCase() === l.company.toLowerCase()
-    return { l, teardown: all.find(match), figures: primary.find(match) }
+    return { l, teardown: all.find(match), figures: primary.find(match), pipe: l.stage !== 'listed' ? pipelineFor(p, l.legalName) : undefined }
   })
 }
 
@@ -87,6 +103,8 @@ function Card({ row }: { row: Row }) {
         )}
       </dl>
 
+      {row.pipe && row.pipe.backers.length > 0 && <Backers names={row.pipe.backers} />}
+
       {l.stage === 'filed' && l.note && <p className="font-sans text-sm text-gray-600 mt-4 leading-relaxed">{l.note}</p>}
 
       <p className="font-sans text-xs text-gray-500 mt-4 leading-relaxed">
@@ -110,12 +128,52 @@ function Card({ row }: { row: Row }) {
   )
 }
 
+function Backers({ names }: { names: string[] }) {
+  return (
+    <div className="mt-4">
+      <p className="font-sans text-[11px] uppercase tracking-wider text-gray-500">Funds named as shareholders in the prospectus include</p>
+      <p className="font-sans text-[15px] text-black leading-snug mt-0.5">{names.join(', ')}</p>
+    </div>
+  )
+}
+
+function QueueCard({ c, teardown }: { c: PipelineCompany; teardown?: ArticleMeta }) {
+  return (
+    <li className="flex flex-col bg-white border border-gray-200 rounded-lg p-5 min-w-0">
+      <h3 className="font-serif text-black text-xl font-bold leading-tight">{teardown ? teardown.company : c.company}</h3>
+      {teardown && <p className="font-sans text-sm text-gray-500 mt-1">{c.company}</p>}
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 mt-4">
+        <Fact term="Latest document">{c.document}</Fact>
+        <Fact term="Posted on SEBI">{fmtIso(c.posted)}</Fact>
+        <Fact term="Incorporated">{c.incorporated}</Fact>
+        {c.firstFiled !== c.posted && <Fact term="First filed">{fmtIso(c.firstFiled)}</Fact>}
+        {c.issue && <Fact term="Offer" wide>{c.issue}</Fact>}
+      </dl>
+      <Backers names={c.backers} />
+      <div className="mt-auto pt-4 flex flex-wrap gap-x-5">
+        <a href={c.sebiUrl} rel="noopener" className="inline-flex items-center min-h-[44px] font-sans text-sm font-semibold text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black">
+          The filing on SEBI
+        </a>
+        {teardown ? (
+          <Link href={`/${teardown.slug}`} className="inline-flex items-center min-h-[44px] font-sans text-sm font-semibold text-brand-red hover:underline">
+            Read the teardown <span aria-hidden="true" className="ml-1">→</span>
+          </Link>
+        ) : (
+          <Link href="/employer-check#request" className="inline-flex items-center min-h-[44px] font-sans text-sm font-semibold text-brand-red hover:underline">
+            Request a teardown <span aria-hidden="true" className="ml-1">→</span>
+          </Link>
+        )}
+      </div>
+    </li>
+  )
+}
+
 function ListedFacts({ l }: { l: Listed }) {
   return (
     <>
       <Fact term="Listed on">{fmtIso(l.listedOn)}</Fact>
-      <Fact term="NSE symbol">{l.symbol}</Fact>
-      <Fact term="Issue price">₹{l.issuePriceRs}</Fact>
+      {l.symbol && <Fact term="NSE symbol">{l.symbol}</Fact>}
+      {l.issuePriceRs && <Fact term="Issue price">₹{l.issuePriceRs}</Fact>}
       <Fact term="Exchanges">{l.exchanges.join(', ')}</Fact>
     </>
   )
@@ -171,12 +229,18 @@ function Section({ id, eyebrow, title, intro, list }: { id: string; eyebrow: str
 const join = (names: string[]) =>
   names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 
-export default function IpoTrackerPage() {
+export default async function IpoTrackerPage() {
+  const pipeline = await getPipeline()
+  const { queue, alsoListed, queueTotal } = derive(pipeline)
   const all = getAllArticles()
   const primary = onePerCompany(all)
-  const listedRows = rows(listed, all, primary)
-  const underWayRows = rows(underWay, all, primary)
-  const filedRows = rows(filed, all, primary)
+  const listedRows = rows(listed, all, primary, pipeline)
+  const underWayRows = rows(underWay, all, primary, pipeline)
+  const filedRows = rows(filed, all, primary, pipeline)
+  const normName = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/\b(limited|ltd|private|pvt|india)\b/g, ' ').replace(/[^a-z0-9]+/g, '')
+  const teardownFor = (c: PipelineCompany) =>
+    (c.cin ? all.find((a) => a.cin?.toUpperCase() === c.cin) : undefined) ??
+    all.find((a) => normName(a.company) === normName(c.company) || (a.company.length > 3 && normName(c.company).startsWith(normName(a.company))))
 
   const faqs: [string, string][] = [
     [
@@ -187,13 +251,21 @@ export default function IpoTrackerPage() {
       'Which startups have published a draft prospectus (DRHP)?',
       `${join(filed.map((l) => l.company))} have published a draft or updated draft prospectus without a price band yet.${underWay.length ? ` ${join(underWay.map((l) => l.company))} ${underWay.length === 1 ? 'has' : 'have'} gone further, to a red herring prospectus with a price band.` : ''}`,
     ],
+    ...(queue.length
+      ? ([
+          [
+            'Which VC-backed startups have filed for an IPO with SEBI?',
+            `In the last 18 months: ${join(queue.map((c) => c.company))}${filed.length + underWay.length ? `, besides ${join([...underWay, ...filed].map((l) => l.company))}` : ''}. Each was incorporated in 2005 or later, and its prospectus names two venture funds as shareholders, or one selling shares in the IPO. The list is read from SEBI's own filings; NSE's list of equities shows which have since listed.`,
+          ],
+        ] as [string, string][])
+      : []),
     [
       'What is a DRHP?',
       'A draft red herring prospectus is the first public version of the document a company files with SEBI before an IPO. It carries restated accounts for three years, the risks, who is selling and what the new money is for, but no price. The red herring prospectus adds the price band and dates; the final prospectus adds the price.',
     ],
     [
       'Where do these figures come from?',
-      'Status, dates and prices come from SEBI filings, exchange listing notices and the offer documents themselves. Revenue and profit come from each company\'s audited accounts, the same figures as its teardown. We list only companies we cover, and only documents that are public: a confidential pre-filing is not shown until its draft is published.',
+      'Status, dates and prices come from SEBI filings, exchange listing notices and the offer documents themselves. Revenue and profit come from each company\'s audited accounts, the same figures as its teardown. The list of startups in SEBI\'s queue is built from SEBI\'s list of draft offer documents: each new prospectus is read, and a company is included when it was incorporated in 2005 or later and its prospectus names two venture funds as shareholders, or one selling shares in the IPO. Private equity funds are shown but do not count on their own. Only public documents count: a confidential pre-filing is not shown until its draft is published.',
     ],
   ]
 
@@ -210,18 +282,22 @@ export default function IpoTrackerPage() {
         isPartOf: { '@type': 'WebSite', url: SITE_URL, name: 'UnpopularVoice' },
         mainEntity: {
           '@type': 'ItemList',
-          numberOfItems: LISTINGS.length,
-          itemListElement: [...listedRows, ...underWayRows, ...filedRows].map((r, i) => ({
-            '@type': 'ListItem',
-            position: i + 1,
-            ...(r.teardown ? { url: `${SITE_URL}/${r.teardown.slug}` } : {}),
-            item: {
-              '@type': 'Organization',
-              name: r.l.company,
-              legalName: r.l.legalName,
-              ...(r.l.stage === 'listed' ? { tickerSymbol: `NSE: ${r.l.symbol}` } : {}),
-            },
-          })),
+          numberOfItems: LISTINGS.length + queue.length,
+          itemListElement: [
+            ...[...listedRows, ...underWayRows, ...filedRows].map((r) => ({
+              ...(r.teardown ? { url: `${SITE_URL}/${r.teardown.slug}` } : {}),
+              item: {
+                '@type': 'Organization',
+                name: r.l.company,
+                legalName: r.l.legalName,
+                ...(r.l.stage === 'listed' && r.l.symbol ? { tickerSymbol: `NSE: ${r.l.symbol}` } : {}),
+              },
+            })),
+            ...queue.map((c) => ({
+              url: c.sebiUrl,
+              item: { '@type': 'Organization', name: c.company, legalName: c.company, foundingDate: String(c.incorporated) },
+            })),
+          ].map((e, i) => ({ '@type': 'ListItem', position: i + 1, ...e })),
         },
       },
       {
@@ -250,15 +326,16 @@ export default function IpoTrackerPage() {
               Indian startup IPOs, read from the prospectus.
             </h1>
             <p className="font-sans text-white/70 text-lg leading-relaxed mt-5 max-w-xl">
-              Which of the startups we cover have listed, which are taking bids and which have published a draft
-              prospectus. Every status is dated and sourced, and every company links to its audited teardown.
+              Which startups have listed, which are taking bids, and every VC-backed startup that has filed a
+              prospectus with SEBI, read from SEBI&apos;s own filings every day. Every status is dated and sourced.
             </p>
           </div>
-          <ul className="grid grid-cols-3 gap-3 min-w-0">
+          <ul className="grid grid-cols-2 gap-3 min-w-0">
             {[
               [listed.length, 'Listed', '#listed'],
               [underWay.length, 'IPO under way', '#under-way'],
-              [filed.length, 'Draft filed', '#filed'],
+              [filed.length, 'Draft filed, with teardown', '#filed'],
+              [queueTotal, "VC-backed in SEBI's queue", '#queue'],
             ].map(([n, label, href]) => (
               <li key={label as string}>
                 <a href={href as string} className="block h-full rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 transition-colors p-3 sm:p-4">
@@ -270,7 +347,8 @@ export default function IpoTrackerPage() {
           </ul>
         </div>
         <p className="max-w-7xl mx-auto px-4 sm:px-8 pb-8 font-sans text-white/60 text-sm">
-          Last checked <time dateTime={CHECKED_AT}>{fmtIso(CHECKED_AT)}</time>.
+          Listings last checked <time dateTime={CHECKED_AT}>{fmtIso(CHECKED_AT)}</time>. SEBI&apos;s filings last read{' '}
+          <time dateTime={pipeline.checkedAt}>{fmtIso(pipeline.checkedAt)}</time>.
         </p>
       </div>
 
@@ -292,6 +370,27 @@ export default function IpoTrackerPage() {
           list={filedRows}
         />
       </div>
+      {queue.length > 0 && (
+        <section id="queue" aria-labelledby="queue-h" className="scroll-mt-20 border-b border-gray-100 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-14">
+            <p className="font-sans text-brand-red text-xs tracking-[0.25em] uppercase font-bold mb-2">In SEBI&apos;s queue</p>
+            <h2 id="queue-h" className="font-serif text-black text-3xl sm:text-4xl font-bold leading-tight">
+              Every VC-backed startup that has filed to go public
+            </h2>
+            <p className="font-sans text-gray-600 text-base leading-relaxed mt-3 max-w-2xl">
+              Read from SEBI&apos;s list of draft offer documents every day, covering the last 18 months. A company
+              is here when its prospectus says it was incorporated in 2005 or later and names two venture funds as
+              shareholders, or one selling shares in the IPO. The funds shown are the ones the prospectus names.
+              Newest filing first.
+            </p>
+            <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
+              {queue.map((c) => (
+                <QueueCard key={c.key} c={c} teardown={teardownFor(c)} />
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
       <div id="listed" className="scroll-mt-20">
         <Section
           id="listed-h"
@@ -300,6 +399,63 @@ export default function IpoTrackerPage() {
           intro="Newest listing first. The issue price is what IPO investors paid; we do not track the share price."
           list={listedRows}
         />
+        {alsoListed.length > 0 && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 pb-12 sm:pb-14 -mt-4">
+            <h3 className="font-serif text-black text-2xl font-bold leading-tight">Also listed: other VC-backed startups that filed with SEBI</h3>
+            <p className="font-sans text-gray-600 text-sm leading-relaxed mt-2 max-w-2xl">
+              Filed with SEBI in the last 18 months and now on NSE&apos;s list of equities. Funds are the ones the prospectus names as shareholders.
+            </p>
+            <ul className="sm:hidden mt-5 divide-y divide-gray-200 border-y border-gray-200">
+              {alsoListed.map((c) => {
+                const t = teardownFor(c)
+                return (
+                  <li key={c.key} className="py-3">
+                    {t ? (
+                      <Link href={`/${t.slug}`} className="font-sans text-base font-semibold text-black underline underline-offset-2 decoration-gray-300">{t.company}</Link>
+                    ) : (
+                      <a href={c.sebiUrl} rel="noopener" className="font-sans text-base font-semibold text-black underline underline-offset-2 decoration-gray-300">{c.company}</a>
+                    )}
+                    <p className="font-sans text-sm text-gray-700 mt-1">
+                      Listed {fmtIso(c.listed!.listedOn)}, NSE: {c.listed!.symbol}
+                    </p>
+                    <p className="font-sans text-sm text-gray-600 mt-0.5">Funds named: {c.backers.join(', ')}</p>
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="hidden sm:block overflow-x-auto mt-5 border border-gray-200 rounded-lg">
+              <table className="w-full min-w-[560px] font-sans text-sm">
+                <thead className="bg-gray-50 text-left text-[11px] uppercase tracking-wider text-gray-500">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 font-semibold">Company</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Listed on</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">NSE symbol</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Funds named</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {alsoListed.map((c) => {
+                    const t = teardownFor(c)
+                    return (
+                    <tr key={c.key}>
+                      <th scope="row" className="px-4 py-3 text-left font-semibold text-black">
+                        {t ? (
+                          <Link href={`/${t.slug}`} className="underline underline-offset-2 decoration-gray-300 hover:decoration-black">{t.company}</Link>
+                        ) : (
+                          <a href={c.sebiUrl} rel="noopener" className="underline underline-offset-2 decoration-gray-300 hover:decoration-black">{c.company}</a>
+                        )}
+                      </th>
+                      <td className="px-4 py-3 whitespace-nowrap text-gray-800">{fmtIso(c.listed!.listedOn)}</td>
+                      <td className="px-4 py-3 text-gray-800">{c.listed!.symbol}</td>
+                      <td className="px-4 py-3 text-gray-700">{c.backers.join(', ')}</td>
+                    </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
 
       <section aria-labelledby="ipo-faq" className="bg-gray-50">
@@ -319,7 +475,7 @@ export default function IpoTrackerPage() {
             ))}
           </div>
           <p className="font-sans text-sm text-gray-600 mt-6 leading-relaxed">
-            See a company missing? Teardowns come first: we add a company here once we have read its accounts.{' '}
+            Want the accounts behind a filing read line by line? Teardowns come first for the companies readers ask about.{' '}
             <Link href="/employer-check#request" className="font-semibold text-black underline underline-offset-4 decoration-gray-300 hover:decoration-black">
               Request a company
             </Link>

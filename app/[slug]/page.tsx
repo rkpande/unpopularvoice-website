@@ -47,6 +47,7 @@ import JargonKey from '@/components/mdx/JargonKey'
 import { ProseTable, ProseCell } from '@/components/mdx/ProseTable'
 import VideoEmbed from '@/components/mdx/VideoEmbed'
 import BridgeChart from '@/components/mdx/BridgeChart'
+import GapChart from '@/components/mdx/GapChart'
 import { companyLd, sourceLd } from '@/lib/entity-ld'
 import ListingBadge from '@/components/ListingBadge'
 import { getListing, statusLine } from '@/lib/listings'
@@ -87,6 +88,7 @@ const mdxComponents = {
   JargonKey,
   VideoEmbed,
   BridgeChart,
+  GapChart,
   table: ProseTable,
   td: ProseCell,
 }
@@ -318,6 +320,12 @@ export default async function ArticlePage(props: { params: Promise<{ slug: strin
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {article.leadChart && (
+          <div className="border-t border-gray-100 -mb-2">
+            <GapChart {...article.leadChart} />
           </div>
         )}
 

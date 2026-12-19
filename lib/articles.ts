@@ -149,6 +149,16 @@ export interface ArticleMeta {
   published?: boolean
   excerpt?: string
   faqItems?: FaqItem[]
+  // Optional chart drawn under the hero numbers, above the summary. Opt-in per
+  // article; same shape as the <GapChart> MDX props.
+  leadChart?: {
+    title: string
+    unit?: string
+    years: string[]
+    lines: [string, ...string[]][]
+    gapLabel?: string
+    source?: string
+  }
 }
 
 export interface Article extends ArticleMeta {
